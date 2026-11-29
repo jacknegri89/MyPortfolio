@@ -29,6 +29,7 @@
 .logo {
   font: 600 1rem/1 var(--f-sans);
   letter-spacing: -0.02em;
+  white-space: nowrap;
   text-decoration: none;
   justify-self: start;
   position: relative;
@@ -102,9 +103,84 @@
     color: #05060b;
   }
 }
+/* Voci e comandi che esistono solo nel menu da telefono */
+.nav ul .menu-only,
+.nav-contact,
+.nav-toggle {
+  display: none;
+}
+/* Busta dei contatti e pulsante del menu: icone in un quadrato di 44 px (area di tocco comoda).
+   Il margine negativo a destra allinea il disegno al bordo della pagina invece che il quadrato */
+.nav-contact,
+.nav-toggle {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.nav-toggle {
+  margin-right: -10px;
+}
+.nav-contact svg {
+  width: 22px;
+  height: 22px;
+  transition: color 0.2s;
+}
+.nav-contact:hover svg {
+  color: var(--a2);
+}
+/* Le due linee: a menu aperto si incontrano al centro e ruotano, formando una X */
+.nav-toggle-lines {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 10px;
+}
+.nav-toggle-lines i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.6px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nav-toggle-lines i:first-child {
+  top: 0;
+}
+.nav-toggle-lines i:last-child {
+  bottom: 0;
+}
+.nav.is-open .nav-toggle-lines i:first-child {
+  transform: translateY(4.2px) rotate(45deg);
+}
+.nav.is-open .nav-toggle-lines i:last-child {
+  transform: translateY(-4.2px) rotate(-45deg);
+}
+
 @media (max-width: 860px) {
-  .nav ul li:not(.keep) {
+  /* Barra da telefono: logo | Contatti | Menu. Senza JavaScript il pulsante resta nascosto
+     (attributo hidden) e si vede solo "Contatti", come prima */
+  .nav {
+    grid-template-columns: 1fr auto auto;
+    gap: 4px;
+  }
+  .nav ul {
     display: none;
+  }
+  .nav-contact {
+    display: inline-flex;
+  }
+  .nav-toggle:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
   }
   /* Su telefono il testo della barra finiva sopra quello della pagina e si leggeva male:
      appena si scorre la barra prende uno sfondo scuro (classe .is-scrolled, vedi js/components/NavBar.js) */
@@ -120,5 +196,101 @@
   .nav.is-scrolled {
     background-color: rgba(4, 5, 10, 0.94);
     border-bottom-color: var(--stroke);
+  }
+}
+
+/* ---------- Pannello del menu da telefono (aperto da js/components/MobileMenu.js) ---------- */
+@media (max-width: 860px) {
+  /* Il pannello è l'elenco stesso della barra, a tutto schermo. z-index -1: sta sotto logo,
+     "Contatti" e "Chiudi" (che restano cliccabili), ma sopra lo sfondo della barra */
+  .js .nav ul {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    position: fixed;
+    inset: 0;
+    /* nella barra del desktop la lista è allineata a destra (justify-self: end): qui deve
+       occupare tutto lo schermo, altrimenti il pannello prende solo la larghezza delle voci */
+    justify-self: stretch;
+    z-index: -1;
+    padding: calc(env(safe-area-inset-top, 0px) + 96px) var(--gut) calc(env(safe-area-inset-bottom, 0px) + 32px);
+    background: #06070d;
+    overflow-y: auto;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.35s ease,
+      visibility 0s linear 0.35s;
+  }
+  .js .nav.is-open ul {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.35s ease;
+  }
+  /* Aperto, la barra resta visibile anche se stavi scorrendo verso il basso */
+  .nav.is-open {
+    transform: none;
+  }
+  .js .nav ul li,
+  .js .nav ul .menu-only {
+    display: block;
+    overflow: hidden;
+    border-bottom: 1px solid var(--stroke);
+  }
+  /* Le voci: grandi, nella larghezza espansa dei titoli. Salgono da sotto la loro riga */
+  .js .nav ul a {
+    display: block;
+    padding: 12px 0;
+    font: 700 clamp(1.7rem, 8.4vw, 2.8rem) / 1.08 var(--f-sans);
+    font-stretch: var(--stretch-display);
+    letter-spacing: -0.03em;
+    text-transform: none;
+    transform: translateY(105%);
+    transition:
+      transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+      color 0.2s;
+  }
+  .js .nav.is-open ul a {
+    transform: none;
+  }
+  /* Una dopo l'altra: 45 ms di scarto tra una riga e la successiva */
+  .js .nav.is-open ul li:nth-child(2) a { transition-delay: 0.045s; }
+  .js .nav.is-open ul li:nth-child(3) a { transition-delay: 0.09s; }
+  .js .nav.is-open ul li:nth-child(4) a { transition-delay: 0.135s; }
+  .js .nav.is-open ul li:nth-child(5) a { transition-delay: 0.18s; }
+  .js .nav.is-open ul li:nth-child(6) a { transition-delay: 0.225s; }
+  .js .nav.is-open ul li:nth-child(7) a { transition-delay: 0.27s; }
+  .js .nav.is-open ul li:nth-child(8) a { transition-delay: 0.315s; }
+  /* Nel pannello niente sottolineatura: la sezione in cui ti trovi è azzurra */
+  .js .nav ul a::after {
+    display: none;
+  }
+  .js .nav ul a::before {
+    display: none;
+  }
+  .js .nav ul a[aria-current],
+  .js .nav ul a:hover {
+    color: var(--a2);
+  }
+  /* In fondo: email, CV e GitHub, piccoli e in riga */
+  .js .nav ul .menu-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin-top: 28px;
+    border-bottom: 0;
+  }
+  .js .nav ul .menu-foot a {
+    padding: 14px 0;
+    font: 500 0.82rem/1.2 var(--f-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  /* Con il menu aperto la pagina sotto non scorre */
+  .menu-open,
+  .menu-open body {
+    overflow: hidden;
   }
 }

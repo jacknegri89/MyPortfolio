@@ -61,6 +61,9 @@ class App {
     new ContactDetails().start();
     new LocalClock().start();
     new NavBar().start();
+    // Prima di smoothScroll.start(): così, toccando una voce, il menu si chiude (e lo scroll riparte)
+    // prima che SmoothScroll porti la pagina alla sezione
+    new MobileMenu(this.smoothScroll).start();
     new OffscreenPauser().start();
     this.smoothScroll.start();
   }
