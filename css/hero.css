@@ -134,17 +134,20 @@
   }
 }
 
-/* Telefono e tablet in verticale: il nome riempie la larghezza e sta in alto, sotto la nav,
-   con testo e pulsanti subito sotto. L'hero è alto quanto il suo contenuto (non tutto lo schermo),
-   così non resta un vuoto in mezzo e sotto si vede già l'inizio dei servizi. */
+/* Telefono e tablet in verticale: l'hero occupa tutta la prima schermata e nient'altro
+   (prima era alto quanto il contenuto e in fondo spuntava il titolo dei servizi).
+   100svh = altezza visibile con la barra del browser aperta, quella che si vede all'apertura.
+   Il nome sta in alto sotto la nav, testo e pulsanti in fondo; in mezzo si vede l'onda di punti.
+   padding-top sul blocco in fondo: almeno 40 px dal nome anche quando lo schermo è basso. */
 @media (max-width: 820px) {
   .hero {
     justify-content: flex-start;
-    min-height: auto;
-    padding-bottom: 64px;
+    min-height: 100svh;
+    padding-bottom: 40px;
   }
   .hero-foot {
-    margin-top: 40px;
+    margin-top: auto;
+    padding-top: 40px;
   }
   /* Qui il testo sta sopra la parte più fitta dell'onda di punti: una sfumatura scura dietro lo rende leggibile */
   .hero-foot .intro {
