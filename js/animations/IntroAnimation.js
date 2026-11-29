@@ -1,11 +1,13 @@
 /*
  * Animazione d'apertura, in due tempi:
  * 1. prepare(): mentre App prepara la prima schermata un passo alla volta (onda 3D, effetti del mouse,
- *    nome dell'hero), il loader resta su e il contatore segue la preparazione (setPreparation). Il contatore
- *    è già partito in CSS mentre si scaricavano i file (css/loader.css): qui riparte da dove era arrivato.
- * 2. reveal(): a pagina pronta il contatore arriva a 100, il loader sale come un sipario con il bordo curvo
- *    (intanto la camera vola sull'onda: ParticleWave.startFlyIn), le lettere di "Giacomo" salgono,
- *    entra "Negri", poi il testo e i pulsanti dell'hero, e "Developer" si decifra.
+ *    nome dell'hero), il loader resta su: il nome "Giacomo Negri" si riempie d'inchiostro e la percentuale
+ *    seguono la preparazione (setPreparation). L'avanzamento è già partito in CSS mentre si scaricavano
+ *    i file (css/loader.css): qui riparte da dove era arrivato.
+ * 2. reveal(): a pagina pronta l'avanzamento arriva a 100 (nome tutto pieno), il nome del loader sale
+ *    fuori dalla sua riga, il loader sale come un sipario con il bordo curvo (intanto la camera vola
+ *    sull'onda: ParticleWave.startFlyIn), le lettere di "Giacomo" dell'hero salgono, entra "Negri",
+ *    poi il testo e i pulsanti dell'hero, e "Developer" si decifra.
  * Il lavoro della prima schermata sta sotto il sipario; quello delle altre sezioni parte a apertura finita:
  * così l'entrata del nome è fluida. Durante l'apertura lo scroll è bloccato.
  */
@@ -16,9 +18,14 @@ class IntroAnimation {
   // Di quanto parte in ritardo il sipario azzurro rispetto a quello scuro: con questo valore si vede
   // come una fascia alta circa un quarto di schermo (di più e lo schermo diventa tutto azzurro)
   static VEIL_DELAY_SECONDS = 0.08;
-  // Anche con tutti i file già in cache il contatore si vede salire per almeno questo tempo dall'apertura
-  static MIN_LOADER_SECONDS = 0.9;
-  static FINAL_COUNT_SECONDS = 0.35;
+  // Anche con tutti i file già in cache il nome si vede disegnare per almeno questo tempo dall'apertura
+  static MIN_LOADER_SECONDS = 1.2;
+  static FINAL_COUNT_SECONDS = 0.45;
+  // Uscita del nome del loader: quanto dura la salita di ogni riga e lo scarto tra "Giacomo" e "Negri"
+  static MARK_EXIT_SECONDS = 0.6;
+  static MARK_EXIT_STAGGER = 0.08;
+  // Di quanto sale (in % della sua altezza): oltre 100 perché la coda della "g" scende sotto la riga
+  static MARK_EXIT_PERCENT = -150;
   // Durante la preparazione il contatore si ferma a 95: l'ultimo tratto fino a 100 lo fa reveal()
   static PREPARATION_MAX_PERCENT = 95;
 
@@ -59,8 +66,10 @@ class IntroAnimation {
     return value;
   }
 
+  // --ld-progress (intero) è il numero della percentuale, --ld-fill (con i decimali) muove l'inchiostro
   showProgress() {
     this.loader.style.setProperty("--ld-progress", String(Math.round(this.progress.value)));
+    this.loader.style.setProperty("--ld-fill", this.progress.value.toFixed(2));
   }
 
   // App la chiama dopo ogni passo della preparazione: il contatore sale in proporzione ai passi fatti.
@@ -131,6 +140,7 @@ class IntroAnimation {
     const veil = document.getElementById("ld-veil");
     const curves = document.querySelectorAll(".ld-curve");
     const loaderTexts = this.loader.querySelectorAll(".ld-top, .ld-bottom");
+    const markNames = this.loader.querySelectorAll(".ld-name");
 
     // Ogni sipario deve salire della sua altezza più quella della curva che ha sotto
     const getLiftDistance = () => -(this.loader.offsetHeight + curves[0].offsetHeight);
@@ -138,7 +148,14 @@ class IntroAnimation {
 
     this.gsap.set(veil, { display: "block" });
 
-    timeline.to(loaderTexts, { y: -IntroAnimation.TEXT_LIFT_PIXELS, opacity: 0, duration: 0.45, ease: "power2.in" }, "+=0.05");
+    // Il nome, appena pieno, sale fuori dalla sua riga (le righe fanno da maschera); intanto spariscono le scritte
+    timeline.to(markNames, {
+      yPercent: IntroAnimation.MARK_EXIT_PERCENT,
+      duration: IntroAnimation.MARK_EXIT_SECONDS,
+      ease: "power3.in",
+      stagger: IntroAnimation.MARK_EXIT_STAGGER,
+    }, "+=0.1");
+    timeline.to(loaderTexts, { y: -IntroAnimation.TEXT_LIFT_PIXELS, opacity: 0, duration: 0.45, ease: "power2.in" }, "<");
     timeline.to("#ld-bar", { opacity: 0, duration: 0.3 }, "<");
     // Da qui la pagina si scopre: l'onda 3D comincia il suo volo (ParticleWave ascolta "introreveal")
     timeline.call(() => this.announceReveal(), null, "-=0.2");

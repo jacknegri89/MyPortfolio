@@ -108,7 +108,6 @@ p {
 .work-name,
 .chapter-name,
 .contact-big,
-.ld-count,
 .foot-name {
   font-stretch: var(--stretch-display);
 }

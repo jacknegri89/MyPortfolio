@@ -1,4 +1,9 @@
-/* Schermata di caricamento con contatore 0-100. */
+/* Schermata di caricamento: il nome si disegna mentre la pagina si prepara.
+   "Giacomo Negri" parte come contorno e si riempie d'inchiostro da sinistra a destra, seguendo
+   l'avanzamento vero (--ld-fill); sul bordo del riempimento corre una linea azzurra luminosa.
+   Dietro, una griglia di punti (come l'onda dell'hero) attraversata da una fascia di luce.
+   Tutto funziona già in CSS mentre si scaricano i file: poi il JavaScript (IntroAnimation) porta
+   l'avanzamento a 100, fa uscire il nome verso l'alto e alza il sipario. */
 #loader {
   position: fixed;
   inset: 0;
@@ -9,7 +14,7 @@
   justify-content: space-between;
   padding: calc(env(safe-area-inset-top, 0px) + 24px) var(--gut)
     calc(env(safe-area-inset-bottom, 0px) + 24px);
-  /* ldWaiting: il contatore sale da solo mentre si scaricano i file, senza aspettare il JavaScript.
+  /* ldWaiting: l'avanzamento sale da solo mentre si scaricano i file, senza aspettare il JavaScript.
      loaderOut: riserva per chi non ha JavaScript, il loader sparisce dopo 2 secondi. */
   animation:
     ldWaiting 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards,
@@ -22,16 +27,24 @@
     ldWaiting 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards,
     loaderOut 0.6s ease 12s forwards;
 }
-/* Il numero del contatore è la variabile --ld-progress (intera, da 0 a 100): la animano prima il CSS
-   (ldWaiting, fino a 30) e poi IntroAnimation, che la porta a 100 seguendo la preparazione della pagina. */
+/* Due variabili per lo stesso avanzamento (da 0 a 100):
+   --ld-progress è intera e serve al numero della percentuale (i contatori CSS vogliono interi);
+   --ld-fill ha i decimali e muove il riempimento del nome, così scorre fluido invece che a scatti.
+   Le anima prima il CSS (ldWaiting, fino a 30) e poi IntroAnimation, seguendo la preparazione della pagina. */
 @property --ld-progress {
   syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --ld-fill {
+  syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 @keyframes ldWaiting {
   to {
     --ld-progress: 30;
+    --ld-fill: 30;
   }
 }
 @keyframes loaderOut {
@@ -40,7 +53,41 @@
     visibility: hidden;
   }
 }
-.ld-top {
+
+/* ---------- Fondo: griglia di punti e fascia di luce ---------- */
+.ld-dots {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(99, 189, 255, 0.55) 1px, transparent 1.6px) 0 0 / 26px 26px;
+}
+/* Un velo scuro largo tre schermi con un "buco" ellittico al centro: spostandolo con transform
+   il buco attraversa lo schermo e accende i punti che scopre. Solo transform: lo muove la scheda
+   grafica, quindi resta fluido anche mentre il browser è occupato a preparare la pagina. */
+.ld-light {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -100%;
+  width: 300%;
+  background: radial-gradient(ellipse 16% 80% at 50% 55%, rgba(6, 7, 13, 0), rgba(6, 7, 13, 0.84) 100%);
+  animation: ldSweep 2.6s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+@keyframes ldSweep {
+  from {
+    transform: translateX(-30%);
+  }
+  to {
+    transform: translateX(30%);
+  }
+}
+
+/* ---------- Scritte in alto e in basso ---------- */
+.ld-top,
+.ld-bottom {
+  position: relative;
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -49,26 +96,85 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-.ld-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-}
-.ld-count {
-  font: 600 clamp(5rem, 22vw, 18rem)/0.8 var(--f-sans);
-  letter-spacing: -0.05em;
+.ld-pct {
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
-  counter-reset: ld-progress var(--ld-progress);
 }
 .ld-count::before {
-  content: counter(ld-progress);
+  content: counter(ld-progress, decimal-leading-zero);
 }
-.ld-word {
-  font: 300 clamp(1.4rem, 3vw, 2.4rem)/1 var(--f-sans);
-  color: var(--muted);
+.ld-count {
+  counter-reset: ld-progress var(--ld-progress);
+}
+
+/* ---------- Il nome che si disegna ---------- */
+/* Stessa composizione dell'hero: "Giacomo" pieno, "Negri" sottile e azzurro allineato a destra.
+   "Giacomo" in Archivo espanso è largo circa 5,2 em: dividendo la larghezza per 5,6 entra sempre. */
+.ld-mark {
+  position: relative;
+  align-self: center;
+  display: grid;
+  font-size: min(calc((100vw - 2 * var(--gut)) / 5.6), 18vh, 12rem);
+  font-weight: 700;
+  font-stretch: var(--stretch-display);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+/* Ogni riga fa da maschera: all'uscita il nome sale e sparisce sotto il bordo alto della riga */
+.ld-line {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0.1em 0.12em;
+  margin: -0.06em -0.1em -0.12em;
+  white-space: nowrap;
+  /* "Giacomo" si riempie nel primo 62% dell'avanzamento, "Negri" dal 38% alla fine:
+     i due tratti si sovrappongono, così l'inchiostro passa da una riga all'altra senza pause */
+  --line-fill: clamp(0, var(--ld-fill) * 100 / 62, 100);
+}
+.ld-line-2 {
   text-align: right;
+  margin-top: -0.04em;
+  --line-fill: clamp(0, (var(--ld-fill) - 38) * 100 / 62, 100);
 }
+.ld-name {
+  position: relative;
+  display: inline-block;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(243, 245, 251, 0.28);
+}
+.ld-last {
+  font-weight: 300;
+  -webkit-text-stroke-color: rgba(99, 189, 255, 0.45);
+}
+/* L'inchiostro: lo stesso testo, pieno, scoperto da sinistra fino a --line-fill */
+.ld-name::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--fg);
+  -webkit-text-stroke: 0;
+  clip-path: inset(-10% calc(100% - var(--line-fill) * 1%) -10% 0);
+}
+.ld-last::after {
+  color: var(--a2);
+}
+/* La linea luminosa sul bordo dell'inchiostro: visibile solo mentre la riga si sta riempiendo
+   (opacità 0 a riga vuota e a riga piena) */
+.ld-name::before {
+  content: "";
+  position: absolute;
+  top: 6%;
+  bottom: 10%;
+  left: calc(var(--line-fill) * 1%);
+  width: 2px;
+  background: var(--a2);
+  box-shadow:
+    0 0 14px 2px rgba(99, 189, 255, 0.65),
+    0 0 42px 6px rgba(99, 189, 255, 0.25);
+  opacity: clamp(0, min(var(--line-fill), 100 - var(--line-fill)), 1);
+}
+
+/* ---------- Bordo curvo del sipario e secondo sipario azzurro ---------- */
 /* Mezza ellisse attaccata sotto il sipario: quando il sipario sale, il suo bordo in basso è curvo.
    --ld-curve è l'altezza della curva (la legge anche IntroAnimation.js per sapere di quanto salire). */
 #loader,
@@ -104,6 +210,15 @@
   height: 2px;
   width: 100%;
   transform-origin: left;
-  transform: scaleX(calc(var(--ld-progress) / 100));
+  transform: scaleX(calc(var(--ld-fill) / 100));
   background: var(--grad);
+}
+
+/* Telefono: scritte in alto e in basso su una riga sola ciascuna */
+@media (max-width: 520px) {
+  .ld-top,
+  .ld-bottom {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
 }
