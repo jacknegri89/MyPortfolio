@@ -144,6 +144,9 @@
     justify-content: flex-start;
     min-height: 100svh;
     padding-bottom: 40px;
+    /* Il nome scende un po' dalla barra, di più sugli schermi alti: circa 73 px a 844 px di altezza,
+       100 px a 932, niente sotto i 600 px (dove lo spazio non c'è); al massimo 140 px */
+    padding-top: calc(env(safe-area-inset-top, 0px) + 110px + clamp(0px, (100svh - 600px) * 0.3, 140px));
   }
   .hero-foot {
     margin-top: auto;
