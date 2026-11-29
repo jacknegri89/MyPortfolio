@@ -17,6 +17,16 @@ class ParticleWave {
   static FLY_IN_SECONDS = 3;
   static FLY_IN_DELAY_SECONDS = 0.15;
   static MAX_PIXEL_RATIO = 1.5;
+  // Telefono e tablet in verticale: l'hero è alto e stretto e con la griglia normale il bordo lontano
+  // dei punti cadeva a metà schermo, con il vuoto sopra. Qui la griglia è molto più profonda (da 7 unità
+  // davanti alla camera fino a 30 di profondità): i punti lontani si sciolgono nella nebbia invece di
+  // finire con una linea netta. La camera guarda un po' più in basso, così l'onda riempie lo spazio
+  // tra il nome e il testo.
+  static PORTRAIT_COLUMNS = 72;
+  static PORTRAIT_ROWS = 148;
+  static PORTRAIT_GAP = 0.25;
+  static PORTRAIT_DEPTH_SHIFT = -11.5;
+  static PORTRAIT_LOOK_DOWN = 1.8;
   // Forza dell'onda quando la camera è ancora lontana (1 = forza normale)
   static FLY_IN_START_STRENGTH = 0.15;
   // Onda al click: di quanto invecchia a ogni fotogramma, e l'età "da ferma" (così vecchia che non si vede)
@@ -29,6 +39,7 @@ class ParticleWave {
 
     // Su schermi piccoli usiamo meno punti e meno risoluzione per non appesantire il telefono
     this.isSmallScreen = window.innerWidth < 700;
+    this.isPortrait = window.innerHeight > window.innerWidth;
     this.columns = 180;
     this.rows = 84;
     if (this.isSmallScreen) {
@@ -36,6 +47,20 @@ class ParticleWave {
       this.rows = 46;
     }
     this.gap = 0.2;
+    // Spostamento della griglia in profondità e abbassamento dello sguardo: 0 = come su desktop
+    this.depthShift = 0;
+    this.lookDown = 0;
+    // Misure usate per portare mouse e tocchi sulla griglia: restano quelle della griglia normale
+    // anche in verticale, così l'onda al tocco parte più o meno dove si tocca
+    this.pointerWidth = this.columns * this.gap;
+    this.pointerDepth = this.rows * this.gap;
+    if (this.isPortrait) {
+      this.columns = ParticleWave.PORTRAIT_COLUMNS;
+      this.rows = ParticleWave.PORTRAIT_ROWS;
+      this.gap = ParticleWave.PORTRAIT_GAP;
+      this.depthShift = ParticleWave.PORTRAIT_DEPTH_SHIFT;
+      this.lookDown = ParticleWave.PORTRAIT_LOOK_DOWN;
+    }
     this.pointCount = this.columns * this.rows;
 
     // Posizione del mouse: "x/y" è quella attuale, "targetX/targetY" quella da raggiungere
@@ -122,7 +147,7 @@ class ParticleWave {
     for (let column = 0; column < this.columns; column++) {
       for (let row = 0; row < this.rows; row++) {
         positions[index * 3] = (column - this.columns / 2) * this.gap; // x
-        positions[index * 3 + 2] = (row - this.rows / 2) * this.gap; // z
+        positions[index * 3 + 2] = (row - this.rows / 2) * this.gap + this.depthShift; // z
 
         // Colore sfumato da sinistra (azzurro scuro) a destra (azzurro chiaro)
         mixedColor.copy(leftColor).lerp(rightColor, column / this.columns);
@@ -229,11 +254,11 @@ class ParticleWave {
 
   // Convertono la posizione del puntatore (da -1 a 1) nelle coordinate della griglia di punti.
   toWorldX(pointerX) {
-    return pointerX * ((this.columns * this.gap) / 2.4);
+    return pointerX * (this.pointerWidth / 2.4);
   }
 
   toWorldZ(pointerY) {
-    return pointerY * ((this.rows * this.gap) / 3) + 2;
+    return pointerY * (this.pointerDepth / 3) + 2;
   }
 
   listenToMouse() {
@@ -324,7 +349,7 @@ class ParticleWave {
       2.6 - this.mouse.y * 0.5 + scrollProgress * 2.2 + extraHeight,
       9 - scrollProgress * 3 + extraDepth
     );
-    this.camera.lookAt(0, -0.6 - scrollProgress * 1.5, 0);
+    this.camera.lookAt(0, -0.6 - this.lookDown - scrollProgress * 1.5, 0);
   }
 
   // Quando l'hero esce dallo schermo fermiamo l'animazione per risparmiare batteria.
