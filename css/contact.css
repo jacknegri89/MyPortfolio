@@ -54,9 +54,6 @@
   font-weight: 700;
   margin-top: 18px;
 }
-.contact-big .serif {
-  font-weight: 400;
-}
 /* Sotto il titolo: a sinistra testo ed email, a destra il pulsante tondo */
 .contact-top {
   display: grid;

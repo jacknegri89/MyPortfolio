@@ -65,8 +65,7 @@
   content: counter(ld-progress);
 }
 .ld-word {
-  font: 400 clamp(1.4rem, 3vw, 2.4rem)/1 var(--f-serif);
-  font-style: italic;
+  font: 300 clamp(1.4rem, 3vw, 2.4rem)/1 var(--f-sans);
   color: var(--muted);
   text-align: right;
 }

@@ -16,7 +16,7 @@ class TextSplitter {
       if (node.nodeType === Node.TEXT_NODE) {
         TextSplitter.addWords(element, node.textContent, null);
       } else if (node.nodeType === Node.ELEMENT_NODE) {
-        // Es. <span class="serif accent-text">: ogni parola riceve una copia dello span,
+        // Es. <span class="light accent-text">: ogni parola riceve una copia dello span,
         // così lo stile resta e la frase può andare a capo normalmente.
         TextSplitter.addWords(element, node.textContent, node);
       }

@@ -55,16 +55,45 @@
   color: var(--fg);
   font-weight: 500;
 }
+/* Il monitor si adatta alla propria larghezza (container query), non a quella dello schermo:
+   - largo: riga completa, 42 caratteri ("10:14:06  UR 58.0 %  T 22.4 °C  ● pompa ON")
+   - stretto: senza "pompa" e "°C", 33 caratteri
+   - molto stretto: anche senza temperatura, 25 caratteri
+   In ogni caso il carattere cresce fino a riempire la riga, tra 11 e 13 px.
+   0.7 = larghezza di un carattere di Martian Mono in em; +1 carattere di margine per i simboli ● e ○. */
 .serial {
   align-self: start;
+  container: serial / inline-size;
 }
 .serial .win-body {
-  font: 400 0.78rem/1.8 var(--f-mono);
+  --chars: 43;
+  font: 400 clamp(11px, calc((100cqi - 38px) / (var(--chars) * 0.7)), 13px) / 1.8 var(--f-mono);
   white-space: pre;
   overflow: hidden;
   height: calc(1.8em * 8 + 36px);
   font-variant-numeric: tabular-nums;
   color: #c6cce0;
+}
+.serial .win-bar span {
+  white-space: normal;
+  line-height: 1.4;
+}
+@container serial (max-width: 361px) {
+  .serial .win-body {
+    --chars: 34;
+  }
+  .serial .unit,
+  .serial .word {
+    display: none;
+  }
+}
+@container serial (max-width: 291px) {
+  .serial .win-body {
+    --chars: 26;
+  }
+  .serial .temp {
+    display: none;
+  }
 }
 .serial .t {
   color: var(--dim);
@@ -91,10 +120,12 @@
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+/* Il disegno è largo 870 unità (Martian Mono è largo: con meno spazio le scritte uscivano dai riquadri).
+   Sotto i 760 px si scorre di lato, così le scritte piccole non scendono sotto i 10 px circa */
 .schem-scroll svg {
   display: block;
   width: 100%;
-  min-width: 640px;
+  min-width: 760px;
   height: auto;
 }
 .sb {
@@ -113,7 +144,7 @@
 }
 .ss {
   fill: #8e95ac;
-  font: 400 11.5px var(--f-mono);
+  font: 400 12px var(--f-mono);
 }
 .sw {
   stroke: rgba(255, 255, 255, 0.22);
@@ -122,7 +153,7 @@
 }
 .sl {
   fill: var(--a2);
-  font: 500 10.5px var(--f-mono);
+  font: 500 11px var(--f-mono);
 }
 .pulse {
   fill: var(--a2);
@@ -132,21 +163,15 @@
   fill: var(--a1);
 }
 
-/* Telefono: carattere più piccolo, così ogni riga del monitor entra intera */
-@media (max-width: 600px) {
-  .serial .win-body {
-    font-size: 0.66rem;
-  }
-}
 
-/* "Scorri lo schema di lato": si vede solo quando lo schema (largo 640px) non entra nello schermo */
+/* "Scorri lo schema di lato": si vede solo quando lo schema (largo almeno 760 px) non entra nello schermo */
 .schem-hint {
   display: none;
   margin: 0;
   font-size: 0.82rem;
   color: var(--muted);
 }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .schem-hint {
     display: block;
   }

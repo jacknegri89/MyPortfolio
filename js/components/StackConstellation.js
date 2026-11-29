@@ -902,11 +902,11 @@ class StackConstellation {
     return isLit || isInFront;
   }
 
-  // I linguaggi in corsivo grande (lo stesso serif dei titoli), gli strumenti nel carattere del testo
+  // I linguaggi grandi e sottili (come "Negri" e i dorsi dei progetti), gli strumenti più piccoli e pieni
   getFont(node, scale) {
     const size = this.getFontSize(node) * scale;
     if (node.isLanguage) {
-      return "italic 400 " + size.toFixed(1) + "px 'Instrument Serif', Georgia, serif";
+      return "300 " + size.toFixed(1) + "px Archivo, system-ui, sans-serif";
     }
     return "500 " + size.toFixed(1) + "px Archivo, system-ui, sans-serif";
   }

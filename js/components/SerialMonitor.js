@@ -72,9 +72,11 @@ class SerialMonitor {
       this.pumpIsOn = false;
     }
 
-    let pumpText = '<span class="off">○ pompa OFF</span>';
+    // Le parti in .unit, .word e .temp spariscono quando il monitor è stretto (css/experience.css):
+    // la riga passa da "● pompa ON" e "°C" a una versione più corta, così si legge intera su ogni schermo
+    let pumpText = '<span class="off">○ <span class="word">pompa </span>OFF</span>';
     if (this.pumpIsOn) {
-      pumpText = '<span class="on">● pompa ON</span>';
+      pumpText = '<span class="on">● <span class="word">pompa </span>ON</span>';
     }
 
     return (
@@ -82,9 +84,9 @@ class SerialMonitor {
       this.formatTime(this.clock) +
       "</span>  UR " +
       this.humidity.toFixed(1) +
-      " %  T " +
+      ' %<span class="temp">  T ' +
       this.temperature.toFixed(1) +
-      " °C  " +
+      '<span class="unit"> °C</span></span>  ' +
       pumpText
     );
   }

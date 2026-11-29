@@ -28,7 +28,7 @@ It is a static site in HTML, CSS and JavaScript: no framework, no build step, no
 | GSAP plugins: SplitText, ScrambleText, DrawSVG | Paragraphs revealed line by line, labels that decode, the system diagram drawing itself |
 | [Three.js](https://threejs.org) r128 | The particle wave in the hero, computed on the GPU by a small vertex shader |
 | [Lenis](https://github.com/darkroomengineering/lenis) 1.1 | Smooth scrolling |
-| Local fonts (`assets/fonts/`) | Archivo (headings in its expanded width), Martian Mono and Instrument Serif, served from this site as WOFF2 (SIL Open Font License), latin and latin-ext subsets only. Archivo and Martian Mono are trimmed with fonttools to the weights and widths in use |
+| Local fonts (`assets/fonts/`) | Archivo (headings in its expanded width; the light 300 weight for the surname and the project names) and Martian Mono, served from this site as WOFF2 (SIL Open Font License), latin and latin-ext subsets only, trimmed with fonttools to the weights and widths in use |
 | [Vercel](https://vercel.com) | Hosting; every push to `main` goes live |
 
 The fonts come from the site itself; the libraries load from public CDNs with [Subresource Integrity](https://developer.mozilla.org/docs/Web/Security/Subresource_Integrity) hashes. There is no `package.json` because nothing has to be installed.

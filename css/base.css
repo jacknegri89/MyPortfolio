@@ -1,4 +1,4 @@
-/* Fondamenta: variabili di colore e font, reset, utility condivise (eyebrow, serif, accent-text, split del testo). */
+/* Fondamenta: variabili di colore e font, reset, utility condivise (eyebrow, light, accent-text, split del testo). */
 :root {
   --bg: #04050a;
   --glass: rgba(255, 255, 255, 0.035);
@@ -17,7 +17,6 @@
   --f-mono: "Martian Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   /* Larghezza dei titoli: Archivo espanso, come le scritte incise su una targhetta. Il testo resta normale. */
   --stretch-display: 125%;
-  --f-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --gut: clamp(16px, 4vw, 48px);
   --r: 22px;
   color-scheme: dark;
@@ -113,11 +112,13 @@ p {
 .foot-name {
   font-stretch: var(--stretch-display);
 }
-.serif {
-  font-family: var(--f-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+/* Il contrappunto dei nomi ("Negri", i dorsi dei progetti, l'indice al passaggio del mouse):
+   lo stesso Archivo espanso, ma sottile. Prende il posto del vecchio corsivo serif: un solo carattere
+   per titoli e nomi, il contrasto lo fa il peso (700 contro 300). */
+.light {
+  font-weight: 300;
+  font-stretch: var(--stretch-display);
+  letter-spacing: -0.03em;
 }
 /* Parola o segno evidenziato (es. il punto di "Parliamone."): colore d'accento pieno */
 .accent-text {
