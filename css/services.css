@@ -142,9 +142,6 @@
   stroke: var(--stroke-2);
   stroke-width: 1.5;
 }
-.site-dot {
-  fill: rgba(255, 255, 255, 0.22);
-}
 .site-url {
   fill: rgba(255, 255, 255, 0.05);
   stroke: var(--stroke);

@@ -61,7 +61,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  /* un po' di spazio attorno: senza, il taglio mangerebbe le gambe delle lettere e il corsivo */
+  /* un po' di spazio attorno: senza, il taglio mangerebbe le gambe delle lettere */
   padding: 0.04em 0.08em 0.1em;
   margin-inline: -0.08em;
   font-size: clamp(2rem, 4.6vw, 4.6rem);
@@ -71,16 +71,15 @@
   transition: color 0.3s;
 }
 .work-name-plain,
-.work-name-serif {
+.work-name-light {
   display: block;
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.work-name-serif {
+/* Al passaggio del mouse il nome pieno sale e arriva da sotto la versione sottile, azzurra */
+.work-name-light {
   position: absolute;
   left: 0.08em;
   top: 0.04em;
-  font-size: 1.06em;
-  line-height: 1.06;
   color: var(--a2);
   transform: translateY(115%);
 }
@@ -115,8 +114,8 @@
 .work-row:focus-visible .work-name-plain {
   transform: translateY(-115%);
 }
-.work-row:hover .work-name-serif,
-.work-row:focus-visible .work-name-serif {
+.work-row:hover .work-name-light,
+.work-row:focus-visible .work-name-light {
   transform: none;
 }
 .work-row:hover svg,
@@ -258,7 +257,9 @@
   white-space: nowrap;
   overflow: hidden;
   padding: 0.02em 0.14em 0.12em 0.04em;
-  font-size: clamp(3rem, 16vw, 9rem);
+  /* Archivo espanso è largo: i nomi lunghi ("Secure Notes") devono comunque stare nella colonna.
+     --name-ems è la larghezza del nome in em, misurata da ProjectChapters.measureName */
+  font-size: min(clamp(3rem, 16vw, 9rem), calc((100vw - 2 * var(--gut)) / var(--name-ems, 6)));
   line-height: 0.92;
   letter-spacing: -0.03em;
   color: transparent;

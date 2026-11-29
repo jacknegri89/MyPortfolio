@@ -90,17 +90,12 @@
   color: var(--fg);
 }
 .hero-name .l2 {
-  height: 1.3122em; /* vedi .hero-name .line: misurata con Instrument Serif caricato */
   text-align: right;
   margin-top: -0.04em;
 }
+/* "Negri": Archivo sottile (300) contro il 700 di "Giacomo" */
 .hero-name .l2 > span {
-  font-family: var(--f-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  padding: 0.2em 0.14em 0.3em 0.04em;
-  margin: -0.2em -0.1em -0.3em 0;
+  font-weight: 300;
   color: var(--a2);
 }
 .hero-foot {
@@ -170,5 +165,20 @@
   /* pulsanti un po' più compatti: stanno sulla stessa riga anche a 320px */
   .cta .btn {
     padding: 13px 18px;
+  }
+}
+
+/* Telefoni stretti (320-360 px): ancora più compatti, così CV e GitHub restano sulla riga di
+   "Esplora i progetti" invece di lasciare GitHub da solo su una terza riga.
+   Sta in fondo al file per vincere sulla regola dei pulsanti sotto gli 820 px. */
+@media (max-width: 360px) {
+  .cta {
+    gap: 8px;
+  }
+  .cta .btn {
+    padding-inline: 16px;
+  }
+  .cta .btn-icon {
+    padding-inline: 12px;
   }
 }

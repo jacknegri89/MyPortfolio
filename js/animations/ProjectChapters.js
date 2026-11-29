@@ -48,7 +48,7 @@ class ProjectChapters {
     // Due strati con lo stesso nome: il contorno sotto, l'inchiostro pieno sopra
     const title = project.querySelector("h3").textContent;
     const name = document.createElement("span");
-    name.className = "chapter-name serif";
+    name.className = "chapter-name light";
     const ink = document.createElement("span");
     ink.className = "chapter-ink";
     this.addLetters(name, title);
@@ -119,9 +119,11 @@ class ProjectChapters {
     });
   }
 
-  // L'inchiostro riempie il nome dall'inizio alla fine (sul dorso: dal basso in alto), finendo quando il capitolo è al centro
+  // L'inchiostro riempie il nome dall'inizio alla fine (sul dorso: dal basso in alto), finendo poco prima
+  // che il capitolo arrivi al centro. La fine si misura sul centro del dorso, non sul bordo sinistro:
+  // così il nome è pieno a metà schermo qualunque sia la larghezza del dorso (che cambia col nome).
   fillWithInk(chapter, horizontalScroll) {
-    const scroll = this.getScroll(chapter, horizontalScroll, ["left 85%", "left 45%"], ["top 75%", "top 30%"]);
+    const scroll = this.getScroll(chapter, horizontalScroll, ["left 85%", "center 55%"], ["top 75%", "top 30%"]);
     this.gsap.fromTo(
       chapter.querySelector(".chapter-ink"),
       { clipPath: ProjectChapters.INK_HIDDEN },
