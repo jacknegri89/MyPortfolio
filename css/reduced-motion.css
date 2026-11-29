@@ -23,6 +23,16 @@
   .lightbox[open]::backdrop {
     animation: none;
   }
+  /* Menu da telefono: compare e sparisce senza dissolvenza, le voci sono già al loro posto */
+  .js .nav ul,
+  .js .nav.is-open ul,
+  .js .nav ul a,
+  .nav-toggle-lines i {
+    transition: none;
+  }
+  .js .nav ul a {
+    transform: none;
+  }
   @view-transition {
     navigation: none;
   }
