@@ -1,23 +1,35 @@
 # MyPortfolio
 
-The source of [giacomonegri.vercel.app](https://giacomonegri.vercel.app), the portfolio of Giacomo Negri, developer.
+Personal portfolio of Giacomo Negri, web developer. It presents my software projects and the websites I build for shops, professionals and local businesses in Italy. The site runs on HTML, CSS and JavaScript served directly by Vercel.
 
-It is a static site in HTML, CSS and JavaScript: no framework, no build step, no template. The site has two jobs: showing shops, professionals and local businesses in Italy that I build custom websites, and letting recruiters and developers look at real projects and at the code behind them, starting with this one.
+[Live portfolio](https://giacomonegri.vercel.app/) · [Public CV (PDF)](https://giacomonegri.vercel.app/assets/CV-Giacomo-Negri.pdf) · [LinkedIn](https://www.linkedin.com/in/giacomo-negri-952084448/)
 
-![The home page: the name "Giacomo Negri" over an animated wave of particles, with the buttons "Parliamo del tuo sito web" and "Esplora i progetti"](docs/portfolio-home.jpg)
+[![Giacomo Negri’s portfolio homepage with a blue particle wave behind the name and links to the projects and CV](docs/portfolio-home.jpg)](https://giacomonegri.vercel.app/)
+
+## Projects
+
+| Project | What it does | Links |
+| --- | --- | --- |
+| RelayHub | Receives signed webhooks and delivers them to multiple destinations with retries and a delivery history. | [Live demo](https://relayhub-webhooks.vercel.app/) · [Source](https://github.com/jacknegri89/RelayHub) |
+| Renova | Turns open energy data from Ember into interactive charts, with quizzes and daily activities. | [Live site](https://renovaenergy.vercel.app/) |
+| JobScraper | Collects job listings from Lombardy and Switzerland, removes duplicates and builds a local dashboard. | [Source](https://github.com/jacknegri89/JobScraper) |
+| LogLens | Analyses logs and stack traces, groups incidents and links each finding to the lines that support it. | [Live demo](https://loglens-demo.vercel.app/) · [Source](https://github.com/jacknegri89/LogLens) |
+| Secure Notes | Stores encrypted notes offline using Java, the Android SDK, AES and SQLite. | [Case study](https://giacomonegri.vercel.app/#progetto-secure-notes) |
 
 ## What is on the page
 
 | Section | Purpose |
 | --- | --- |
 | Hero | Who I am, what I build, and the two main paths: ask for a website or explore the work |
-| Siti web | Custom websites for businesses, landing pages and restyling, described for people who do not know the technical side; software on request is mentioned as a side note |
+| Siti web | Custom business websites, landing pages and redesigns |
 | Chi sono | A short, factual introduction |
-| Progetti | Five case studies (problem, solution, technique), each with one real screenshot, live demos and links to the code |
-| Esperienza | The internship in industrial electronics, with a simulated serial monitor |
+| Progetti | Five case studies covering the problem, solution and implementation, with demos and source links where available |
+| Esperienza | The TCR Tecora internship in industrial electronics, with a simulated serial monitor |
 | Stack | Technologies I have actually used in the projects, and how I work |
 | Formazione | School and planned certifications |
 | Contatti | Email and quote request for clients; GitHub, LinkedIn, CV and this repository for recruiters |
+
+The public and password-protected CVs include the Helpdesk apprenticeship at Epy Srl and the Web Developer Junior role at Vidmotion, with a start date of 9 December 2026. Both versions are linked from [the contact section](https://giacomonegri.vercel.app/#contatti).
 
 ## Built with
 
@@ -90,7 +102,7 @@ Plain classes, one per file, named like the file. Each has a `start()` (or `play
 | `WindowTilt` | The project windows and the phone tilt towards the mouse, with a light reflection that follows the cursor |
 | `IntroAnimation`, `ScrollAnimations`, `HorizontalProjects` | Loader and hero, scroll reveals, pinned projects. In the pinned projects the windows turn in 3D, the cards lean with the scroll speed, each window opens from the top with a light line scanning down, and the counter changes with a scramble |
 | `ProjectDetails` | The text of each project card builds itself as the card arrives (tied to the scroll): Problem / Solution / Technique slide in one after the other, then the technology chips and the links. The card title does not animate: the chapter right before it has just animated the same name letter by letter |
-| `ProjectChapters` | Before each project card it adds a chapter with the project name (read from the card's `<h3>`): an outline whose letters rise one by one and then fill with ink from left to right. On large screens the name is a vertical spine between two cards, always whole: its size comes from `--name-ems` (the name's width in em, measured once) so every spine is 78% of the screen tall; on small screens it is a big title above the card |
+| `ProjectChapters` | Adds an animated project name before each card, reading it from the card’s `<h3>`. It appears vertically between cards on large screens and above the card on small screens |
 | `SchematicDraw`, `TextScramble` | The system diagram that draws itself (DrawSVG) and the small labels that decode (ScrambleText) |
 | `ServicesStage` | On large screens the services stay pinned while you scroll: they open one at a time and a wireframe site rearranges itself to show each one (full site, landing page, restyling). In front of the computer the same site on a phone rearranges itself too (in the old site it shows the desktop page shrunk and cut off), two labels per service float even closer and a light reflection crosses the screen as it turns. The positions of every block are in `ServicesStage.LAYOUTS` and `ServicesStage.PHONE_LAYOUTS` |
 | `RuleLines`, `EducationTimeline` | Rows whose top line draws itself (`data-rule`), and the education timeline whose line follows the scroll |
@@ -109,8 +121,8 @@ One file per section, loaded in a fixed order: `base.css` first (colour and font
 - The loader leaves as two curtains with a curved bottom edge: the dark one (`#loader`) and, a moment later, an azure one (`#ld-veil`). The curve is the `.ld-curve` half ellipse hanging under each curtain.
 - The About section is light with dark text and carries `data-theme="light"`. Its top and bottom edges arrive curved and flatten while you scroll: two half ellipses (`::before`, `::after` in `about.css`) scaled by the variables `--dome-top` and `--dome-bottom`.
 - A click on a row of the project index must not scroll like a normal anchor, because on large screens the card lives inside the pinned horizontal row. `HorizontalProjects` catches the click first (capture phase) and `SmoothScroll` skips clicks that were already handled (`event.defaultPrevented`).
-- The project chapters are created by JavaScript only in the horizontal layout and removed when the screen gets small. The cards must stay opaque (`background-color` in `.is-h .proj`, no fade on entry): they cover the chapter while it slides past.
-- Each project card shows one real screenshot (no switcher); a click opens it larger (`ShotLightbox`).
+- The project chapters adapt to the horizontal and stacked layouts. In the horizontal layout, opaque cards cover the chapters as they move past.
+- The four project screenshots open in `ShotLightbox`. Secure Notes has a separate interactive reconstruction of the app interface.
 - The footer (`.site-foot`) is `position: sticky; bottom: 0` behind `<main>`, which has a solid background: the contact section uncovers it while leaving. Do not remove the background or the `z-index` of `<main>` in `footer.css`. It is sticky only where it fits on screen (see the media query in `footer.css`).
 - The contact section is azure with dark text: it only redefines the colour variables of `base.css` (`--fg`, `--muted`, `--a2`...) and every component inside follows. It appears through a `clip-path` circle whose radius is the variable `--flood`. Sections with a light background carry `data-theme="light"`: `NavBar` and `CustomCursor` use it to turn dark over them.
 - The pinned section makes the page longer, so its ScrollTrigger has `refreshPriority: 1`: it is measured first and every animation below it starts at the right scroll position.
@@ -128,7 +140,7 @@ One file per section, loaded in a fixed order: `base.css` first (colour and font
 
 - Checked at 320, 375, 768, 1000, 1280 and 1440 px wide, with no horizontal scrolling.
 - One `<h1>`, semantic sections, a "skip to content" link, visible keyboard focus, `alt` text and explicit sizes on every image.
-- The screenshot switcher uses real `<button>` elements with `aria-pressed`.
+- The technology filter uses buttons with `aria-pressed`. Project screenshots are opened using links.
 - The one scrollable region (the system diagram in the experience section) can be focused and scrolled with the keyboard and has an accessible name.
 - `prefers-reduced-motion` is respected by both the CSS and the JavaScript.
 
@@ -144,7 +156,7 @@ Every screenshot in `assets/projects/` shows the real application; none is a moc
 | Renova | Home page captured from the live site |
 | Secure Notes | No screenshot: the phone in the card is a reconstruction of the interface and is labelled as such |
 
-There is one screenshot per project, with no switcher; a click opens it larger. They are stored as WebP files 1280 or 1600 pixels wide, lazy-loaded, with declared dimensions.
+Each project screenshot is a lazy-loaded WebP with declared dimensions. The screenshots are 1280 or 1600 pixels wide and can be opened at full size.
 
 ## Security
 
@@ -168,7 +180,7 @@ and open the page in a real browser (Chromium through Playwright) at the widths 
 ## Common tasks
 
 - **After changing CSS or JS:** replace the version after `?v=` everywhere in the HTML files (for example `?v=2026-11-22a` → `?v=2026-11-23a`). CSS and JS are cached for a month, and the version is what makes returning visitors download the new files.
-- **Adding a project:** copy an `<article class="card proj">` block in `index.html` (text in `.proj-copy`, screenshots in `.shots`, tools and links in `.proj-foot`; each screenshot button repeats its image in `.shot-thumb`). The horizontal scrolling, chapters and counter number adapt on their own. Then add its row to the index (`ol#work`, `data-work` in order), its picture to `#work-strip` in the same position, the total in `.h-count`, a button in `#stack-filter` and its key in the `data-used` of the tools it uses. Put its screenshots in `assets/projects/<name>/` as 1280×800 WebP.
+- **Adding a project**. Copy an `<article class="card proj">` block in `index.html`, with the description in `.proj-copy`, the screenshot in `.shots` and technologies and links in `.proj-foot`. Add the matching row to `ol#work`, the preview to `#work-strip`, and the project key to `#stack-filter` and the relevant `data-used` attributes. Update the displayed project total in `.h-count`. Store the screenshot as a WebP in `assets/projects/<name>/`.
 - **Adding an effect:** create the class in `js/components/`, add its `<script>` before `App.js`, and start it inside `App.start()`.
 - **Adding an external script, style or font:** add its domain to the Content-Security-Policy in the `<head>`, and an SRI hash to the tag.
 
