@@ -70,3 +70,29 @@
   font: 500 0.76rem/1.2 var(--f-mono);
   color: #c9cee0;
 }
+
+.section-marker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--a2);
+  text-transform: uppercase;
+  font: 500 .71rem/1.5 var(--f-mono);
+  letter-spacing: .13em;
+}
+.section-marker::before {
+  content: "";
+  background: currentColor;
+  width: 30px;
+  height: 2px;
+}
+.h-intro .section-marker, .about-sec .section-marker {
+  margin-bottom: 20px;
+}
+.sec-head h2, .h-intro h2 {
+  letter-spacing: -.052em;
+  font-stretch: 113%;
+}
+@media (max-width: 540px) {
+  .sec-head h2, .h-intro h2 { font-size: 9.5vw; }
+}

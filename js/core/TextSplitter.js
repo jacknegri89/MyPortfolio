@@ -1,5 +1,5 @@
 /*
- * Divide un testo in parole o lettere, ognuna dentro il proprio <span>,
+ * Divide un testo in parole, ognuna dentro il proprio <span>,
  * così GSAP può animarle una per una.
  *
  * Struttura creata per ogni parola:
@@ -58,21 +58,5 @@ class TextSplitter {
       mask.appendChild(word);
       container.appendChild(mask);
     }
-  }
-
-  // Restituisce la lista degli span .ch (una per lettera).
-  static splitChars(element) {
-    const text = element.textContent;
-    element.textContent = "";
-
-    const letters = [];
-    for (const character of Array.from(text)) {
-      const letter = document.createElement("span");
-      letter.className = "ch";
-      letter.textContent = character;
-      element.appendChild(letter);
-      letters.push(letter);
-    }
-    return letters;
   }
 }

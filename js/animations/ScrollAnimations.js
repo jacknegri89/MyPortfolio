@@ -1,6 +1,5 @@
 /*
  * Animazioni legate allo scroll (plugin ScrollTrigger di GSAP):
- * - il nome nell'hero sale, sbiadisce e si apre in due mentre scrolli, lo sfondo 3D scorre più lento (profondità)
  * - i titoli .split entrano parola per parola
  * - i paragrafi [data-lines] entrano riga per riga (plugin SplitText)
  * - la frase della sezione Chi sono si "accende" parola per parola; la sezione, chiara, ha i bordi curvi che si appiattiscono
@@ -9,8 +8,6 @@
  * - il titolo dei contatti entra lettera per lettera; la sezione azzurra si apre a cerchio
  */
 class ScrollAnimations {
-  // Di quanto si spostano di lato nome e cognome mentre l'hero esce (in % della loro larghezza)
-  static HERO_SPLIT_PERCENT = 4;
   // Raggio del cerchio dei contatti quando copre tutta la sezione (vedi contact.css)
   static FLOOD_FULL = "150%";
   // Da quanti pixel più in basso partono i blocchi .reveal
@@ -27,13 +24,6 @@ class ScrollAnimations {
     this.headings = headings;
   }
 
-  // Animazioni della prima schermata (l'hero): App le prepara prima di aprire il sipario.
-  getFirstScreenSteps() {
-    return [() => this.fadeHeroName()];
-  }
-
-  // Animazioni delle sezioni più in basso, un passo per gruppo. App le prepara dopo l'apertura,
-  // uno alla volta (App.runOneAtATime), così la pagina non resta bloccata.
   getSteps() {
     return [
       () => this.revealHeadings(),
@@ -45,22 +35,6 @@ class ScrollAnimations {
       () => this.revealContactTitle(),
       () => this.floodContact(),
     ];
-  }
-
-  fadeHeroName() {
-    this.gsap.to(".hero-name", { yPercent: -18, opacity: 0.15, ease: "none", scrollTrigger: this.getHeroScroll() });
-
-    // Nome e cognome si allontanano: "Giacomo" verso sinistra, "Negri" verso destra
-    this.gsap.to(".hero-name .l1", { xPercent: -ScrollAnimations.HERO_SPLIT_PERCENT, ease: "none", scrollTrigger: this.getHeroScroll() });
-    this.gsap.to(".hero-name .l2", { xPercent: ScrollAnimations.HERO_SPLIT_PERCENT, ease: "none", scrollTrigger: this.getHeroScroll() });
-
-    // L'onda di particelle scende un po' mentre l'hero sale: sembra più lontana del testo
-    this.gsap.to("#bg3d", { yPercent: 14, ease: "none", scrollTrigger: this.getHeroScroll() });
-  }
-
-  // Dall'inizio dell'hero fino a quando è uscito tutto dallo schermo, legato allo scroll (scrub).
-  getHeroScroll() {
-    return { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
   }
 
   revealHeadings() {
@@ -151,10 +125,10 @@ class ScrollAnimations {
   revealServices() {
     const rows = document.querySelectorAll(".svc");
     for (const row of rows) {
-      const texts = row.querySelectorAll(".svc-body > p, .svc-points li");
+      const texts = row.querySelectorAll("h3, .svc-body > p");
 
       const timeline = this.gsap.timeline({
-        scrollTrigger: { trigger: row, start: "top 85%", once: true },
+        scrollTrigger: { trigger: row, start: "top 97%", once: true },
       });
       timeline.from(texts, { y: 24, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 });
     }

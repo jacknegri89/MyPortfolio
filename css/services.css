@@ -1,345 +1,294 @@
-/* Sezione Siti web (servizi): elenco in stile indice editoriale (righe separate da una linea, non card). */
+/* Servizi. Il testo resta leggibile anche nei passaggi fra due inquadrature. */
+.svc-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 72px);
+}
 .svc-list {
-  list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--stroke);
+  list-style: none;
+  border-bottom: 1px solid var(--stroke-2);
 }
 .svc {
   position: relative;
-  display: grid;
-  /* titolo | descrizione: la descrizione ha più spazio del titolo */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: clamp(16px, 3vw, 48px);
-  align-items: start;
-  padding-block: clamp(28px, 4.4vw, 56px);
-  border-bottom: 1px solid var(--stroke);
-}
-/* Linea azzurra che si allunga sotto la riga quando ci passi sopra */
-.svc::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: var(--a2);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.svc:hover::after {
-  transform: scaleX(1);
+  padding-block: clamp(20px, min(2.5vw, 3.2vh), 36px);
+  border-top: 1px solid var(--stroke-2);
 }
 .svc h3 {
-  font-size: clamp(1.9rem, 3.8vw, 3.2rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-/* Solo con il mouse: su touchscreen l'effetto resterebbe "incastrato" dopo un tocco */
-@media (hover: hover) {
-  .svc h3 {
-    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .svc:hover h3 {
-    transform: translateX(12px);
-  }
-}
-.svc-body {
-  display: grid;
-  gap: 18px;
+  font-size: clamp(1.6rem, 2.45vw, 2.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
 .svc-body p {
+  margin-top: 12px;
+  max-width: 46ch;
+  font-size: clamp(1rem, 1.16vw, 1.075rem);
+  line-height: 1.5;
   color: var(--muted);
-  max-width: 56ch;
 }
-.svc-points {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 24px;
-  font-size: 0.94rem;
-  color: #c9cee0;
+.is-svc .svc h3 {
+  transition: color 0.35s;
 }
-.svc-points li {
-  position: relative;
-  padding-left: 20px;
+.is-svc .svc.is-active h3 {
+  color: var(--a2);
 }
-.svc-points li::before {
+.is-svc .svc::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 0.75em;
-  width: 10px;
+  inset: -1px 0 auto;
   height: 1px;
   background: var(--a2);
-}
-.svc-body .svc-proof {
-  font-size: 0.9rem;
-  color: var(--dim);
-}
-.svc-proof a {
-  color: var(--fg);
-  text-underline-offset: 4px;
-}
-.svc-proof a:hover {
-  color: var(--a2);
+  transform: scaleX(var(--svc-progress, 0));
+  transform-origin: left;
 }
 .svc-cta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 18px 32px;
-  margin-top: clamp(28px, 4vw, 48px);
+  gap: 20px 32px;
+  border-top: 1px solid var(--stroke-2);
+  margin-top: clamp(48px, 7vw, 88px);
+  padding-top: clamp(28px, 3.6vw, 52px);
 }
 .svc-cta p {
-  color: var(--muted);
-  font-size: 1.08rem;
-  max-width: 44ch;
+  max-width: 32ch;
+  font-size: clamp(1.35rem, 2.4vw, 2.1rem);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
 }
-
-@media (max-width: 860px) {
-  .svc {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-}
-@media (max-width: 480px) {
-  .svc-points {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Nota sui programmi su richiesta: volutamente discreta, sotto il pulsante principale */
 .svc-note {
-  margin-top: clamp(32px, 4vw, 56px);
-  padding-top: 20px;
-  border-top: 1px solid var(--stroke);
-  max-width: 70ch;
-  color: var(--dim);
+  margin-top: 24px;
+  color: var(--muted);
   font-size: 0.94rem;
 }
-.svc-note b {
-  color: var(--muted);
-  font-weight: 500;
-}
 
-/* ===== Scena dei servizi =====
-   Il sito stilizzato a fianco dell'elenco. Di base non si vede: compare solo nella modalità "scena". */
+/* L'illustrazione rappresenta il portfolio stesso. Le distanze in cqw sono in
+   percentuale della larghezza dell'intera scena: anche la profondità e i bordi
+   delle tre lastre restano proporzionati passando dal desktop al telefono. */
 .svc-visual {
-  display: none;
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 1.1;
+  background: radial-gradient(closest-side, rgba(33, 115, 215, 0.14), transparent);
+  user-select: none;
+  pointer-events: none;
 }
-.svc-visual svg {
-  display: block;
-  width: 100%;
+.svc-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 165cqw;
+}
+.svc-stack {
+  position: relative;
+  width: 76%;
+  aspect-ratio: 1.55;
+  transform-style: preserve-3d;
+  transform: rotateZ(-11deg) rotateY(-27deg) rotateX(38deg);
+}
+.svc-plane {
+  position: absolute;
+  inset: 0;
+  border-radius: 2.45cqw;
+  border: max(1px, 0.2cqw) solid transparent;
+  background:
+    linear-gradient(132deg, #253449, #0c111d 52%, #15253d) padding-box,
+    linear-gradient(118deg, #fff, #657691 18%, #d7edff 44%, #647387 72%, #d5faff) border-box;
+  box-shadow:
+    0 0.25cqw 0 #47536d,
+    0 0.5cqw 0 #1b2536,
+    0 0.65cqw 0 #72839a,
+    0 4cqw 7cqw -2.5cqw rgba(0, 0, 0, 0.82);
+  overflow: hidden;
+}
+/* Sotto la griglia si intravedono le ultime righe del codice. */
+.svc-code {
+  transform: translateZ(-18cqw);
+  padding: 2cqw 4.5cqw;
+  display: grid;
+  align-items: end;
+}
+.svc-code code {
+  color: #b6cadd;
+  font: 400 1.64cqw/1.82 var(--f-mono);
+  white-space: nowrap;
+}
+.svc-code b,
+.svc-name b,
+.svc-landing b {
+  color: var(--a2);
+}
+.svc-wire {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 0.23fr;
+  gap: 2cqw;
+  padding: 4cqw;
+  background:
+    repeating-linear-gradient(90deg, #87cdff3d 0 1px, transparent 1px 4.2cqw) padding-box,
+    repeating-linear-gradient(0deg, #87cdff3d 0 1px, transparent 1px 4.2cqw) padding-box,
+    linear-gradient(110deg, #15385e, #124881 48%, #0c2849) padding-box,
+    linear-gradient(135deg, #6eaec7, #dafaff, #4195ff) border-box;
+  box-shadow:
+    0 0.5cqw 0 #0f497e,
+    0 0.62cqw 0 #76c9ff,
+    0 1.2cqw 3cqw -1cqw #1678b9b3,
+    0 4cqw 8cqw -3cqw #030d1a;
+}
+.svc-wire div {
+  border: 1px dashed #bee6ffb0;
+  border-radius: 0.8cqw;
+}
+.svc-wire div:last-child {
+  grid-column: span 2;
+}
+.svc-window {
+  transform: translateZ(18cqw);
+  background:
+    radial-gradient(ellipse at 75% 55%, #10223a, transparent 53%) padding-box,
+    linear-gradient(125deg, #181d28, #06090f 45%, #0a111c) padding-box,
+    linear-gradient(125deg, #f8fcff, #637084 28%, #deefff 56%, #4b5e70 83%, #e2fbff) border-box;
+}
+.svc-chrome {
+  height: 12%;
+  padding: 0 3cqw;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  color: #cdd7e3;
+  background: linear-gradient(100deg, #283344, #101620);
+  border-bottom: 1px solid #7389a252;
+  font: 400 1.36cqw/1 var(--f-mono);
+}
+.svc-chrome i {
+  width: 1cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #99adbf;
+}
+.svc-chrome span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.svc-preview,
+.svc-landing {
+  position: absolute;
+  inset: 12% 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-left: 6cqw;
+  gap: 4cqw;
+  white-space: nowrap;
+}
+.svc-name,
+.svc-landing div {
+  font-size: 6.35cqw;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  font-weight: 680;
+  font-stretch: var(--stretch-display);
+}
+.svc-name span {
+  font-weight: 300;
+}
+.svc-preview img {
+  position: absolute;
+  right: 1%;
+  width: 50%;
   height: auto;
 }
-.site-frame {
-  fill: rgba(255, 255, 255, 0.02);
-  stroke: var(--stroke-2);
-  stroke-width: 1.5;
+.svc-action {
+  display: inline-flex;
+  border-radius: 100px;
+  color: #05070a;
+  background: var(--a2);
+  font-size: 1.9cqw;
+  font-weight: 600;
+  line-height: 1;
+  padding: 1.5cqw 2.8cqw;
 }
-.site-url {
-  fill: rgba(255, 255, 255, 0.05);
-  stroke: var(--stroke);
-}
-.site-block {
-  fill: rgba(255, 255, 255, 0.07);
-  stroke: rgba(255, 255, 255, 0.2);
-}
-.site-block.is-title {
-  fill: rgba(243, 245, 251, 0.88);
-  stroke: none;
-}
-.site-block.is-cta {
-  fill: var(--a2);
-  stroke: none;
-}
-.site-block.is-img {
-  fill: url(#site-photo);
-  stroke: rgba(99, 189, 255, 0.6);
-}
-.site-pointer {
-  fill: #f3f5fb;
-  stroke: #05060b;
-  stroke-width: 1.2;
-  stroke-linejoin: round;
+.svc-landing {
+  align-items: center;
+  padding-left: 0;
   opacity: 0;
 }
-.site-ripple {
-  stroke: var(--a2);
-  stroke-width: 1.5;
-  opacity: 0;
+.svc-landing div {
+  font-size: 8cqw;
 }
-/* Linea che attraversa il sito durante il restyling, con la sua scia */
-.site-scan {
-  fill: var(--a2);
-  opacity: 0;
-}
-.site-scan-trail {
-  fill: url(#site-scan-trail);
-  opacity: 0;
-}
-/* Il computer con dentro il riflesso: il riflesso ha gli stessi angoli arrotondati della cornice (16 su 560 x 400) */
-.svc-screen {
+.svc-landing .svc-action {
   position: relative;
+  font-size: 2.4cqw;
+  padding: 2cqw 3.2cqw;
+}
+.svc-landing svg {
+  position: absolute;
+  width: 3cqw;
+  top: 78%;
+  right: 12%;
+  transform: rotate(-15deg);
 }
 .svc-sheen {
   position: absolute;
   inset: 0;
-  border-radius: 2.86% / 4%;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 38%,
-    rgba(255, 255, 255, 0.06) 46%,
-    rgba(255, 255, 255, 0.12) 50%,
-    transparent 60%
-  );
-  background-size: 300% 100%;
-  background-position: 100% 0%;
+  background: linear-gradient(115deg, transparent 28%, #d1e6ff20 42%, #d1e6ff07 54%, transparent 64%);
+  transform: translateX(-42%);
 }
-/* Telefono: si vede solo nella modalità "scena" */
-.svc-visual .svc-phone {
-  display: none;
-}
-.phone-body {
-  fill: #0b0e18;
-  stroke: var(--stroke-2);
-  stroke-width: 1.2;
-}
-.phone-glass {
-  fill: #070912;
-}
-.phone-notch {
-  fill: #05060b;
-}
-/* Etichette davanti al sito: le fa comparire ServicesStage, di base sono invisibili */
-.svc-tag {
-  display: none;
-}
-
-/* Modalità "scena": la classe is-svc viene messa su <html> da js/animations/ServicesStage.js,
-   solo su schermi grandi e con le animazioni attive. La scena occupa tutto lo schermo e resta
-   bloccata mentre scorri: a sinistra i servizi (uno aperto alla volta), a destra il sito. */
-.is-svc .svc-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(32px, 5vw, 80px);
+.svc-phone {
+  inset: auto -6% -8% auto;
+  width: 26%;
+  aspect-ratio: 0.5;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  min-height: 100vh;
-  padding-block: 96px 40px;
+  justify-content: center;
+  gap: 1.8cqw;
+  opacity: 0;
+  transform: translateZ(16cqw);
 }
-.is-svc .svc-visual {
-  display: block;
-  position: relative;
-  /* preserve-3d: telefono ed etichette stanno più avanti del computer e, mentre il sito ruota,
-     si spostano di più (la profondità la imposta ServicesStage.placeInDepth) */
-  transform-style: preserve-3d;
-}
-.is-svc .svc-screen {
-  width: 88%;
-}
-.is-svc .svc-visual .svc-phone {
-  display: block;
+.svc-phone::before {
+  content: "";
   position: absolute;
-  right: 0;
-  bottom: -7%;
-  width: 22%;
+  top: 3%;
+  width: 28%;
+  height: 2.6%;
+  border-radius: 20px;
+  background: #080b11;
+}
+.svc-phone .svc-name {
+  font-size: 3.1cqw;
+}
+.svc-phone img {
+  width: 85%;
   height: auto;
-  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.7));
 }
-.is-svc .svc-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  position: absolute;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--stroke-2);
-  background: rgba(11, 14, 24, 0.92);
-  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.8);
-  font: 500 0.78rem/1 var(--f-mono);
-  color: var(--fg);
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
+.svc-phone .svc-action {
+  padding: 0.8cqw 1.5cqw;
+  font-size: 1.25cqw;
 }
-.is-svc .svc-tag::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--a2);
-}
-/* "Prima" è il sito vecchio: punto grigio */
-.is-svc .svc-tag.is-before::before {
-  background: var(--dim);
-}
-.svc-tag[data-tag="speed"],
-.svc-tag[data-tag="goal"],
-.svc-tag[data-tag="before"],
-.svc-tag[data-tag="after"] {
-  left: -3%;
-  top: 12%;
-}
-.svc-tag[data-tag="phone"] {
-  right: 2%;
-  top: 27%;
-}
-.svc-tag[data-tag="request"] {
-  left: 4%;
-  top: 62%;
-}
-/* Alone azzurro dietro il sito: appena percettibile, stacca il disegno dal fondo mentre ruota.
-   Più forte (era 0.2) diventava un bagliore decorativo. */
-.is-svc .svc-visual::before {
-  content: "";
-  position: absolute;
-  inset: -14% -5%; /* poco in orizzontale: oltre uscirebbe dallo schermo e farebbe comparire lo scroll di lato */
-  z-index: -1;
-  background: radial-gradient(closest-side, rgba(99, 189, 255, 0.07), rgba(59, 139, 235, 0.025) 55%, transparent 80%);
-  pointer-events: none;
-}
-.is-svc .svc {
-  /* titolo sulla prima riga; sotto, la descrizione: alta 0 se il servizio è chiuso */
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 0fr;
-  gap: 0;
-  padding-block: 22px;
-  transition: grid-template-rows 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.is-svc .svc.is-active {
-  grid-template-rows: auto 1fr;
-}
-.is-svc .svc h3 {
-  font-size: clamp(1.7rem, 2.7vw, 2.5rem);
-  transform: none;
-  transition: color 0.4s;
-}
-.is-svc .svc:not(.is-active) h3 {
-  color: var(--dim);
-}
-.is-svc .svc-body {
-  /* stretch + min-height 0: la descrizione è alta quanto la sua riga, quindi 0 quando il servizio è chiuso */
-  align-self: stretch;
-  min-height: 0;
-  overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.is-svc .svc.is-active .svc-body {
-  opacity: 1;
-  transition: opacity 0.6s 0.2s;
-}
-.is-svc .svc-body > :first-child {
-  margin-top: 16px;
-}
-/* La linea sotto il servizio aperto si allunga mentre scorri: mostra quanto manca al prossimo */
-.is-svc .svc::after {
-  transform: scaleX(var(--svc-progress, 0));
-  transition: none;
+@media (max-width: 860px) {
+  .svc-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .svc-visual {
+    grid-row: 1;
+    width: min(100%, 520px);
+    justify-self: center;
+  }
+  .svc-body p {
+    max-width: 56ch;
+  }
+  .svc-cta {
+    border: none;
+    padding-top: 0;
+    margin-top: 36px;
+  }
 }

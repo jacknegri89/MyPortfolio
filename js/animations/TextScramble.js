@@ -3,7 +3,6 @@
  * Usa il plugin ScrambleText di GSAP. Lo usiamo solo sulle scritte piccole in carattere
  * monospazio, dove ogni lettera è larga uguale e quindi la riga non "balla":
  * - le etichette delle sezioni e le date della formazione, quando entrano nello schermo
- * - le voci del menu, quando ci passi sopra con il mouse
  */
 class TextScramble {
   static LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -12,7 +11,6 @@ class TextScramble {
   constructor(environment) {
     this.gsap = environment.gsap;
     this.isAvailable = Boolean(environment.scrambleText);
-    this.finePointer = environment.finePointer;
   }
 
   start() {
@@ -20,10 +18,6 @@ class TextScramble {
       return;
     }
     this.scrambleWhenVisible(".eyebrow, .tl-when", TextScramble.LETTERS);
-
-    if (this.finePointer) {
-      this.scrambleOnHover(".nav ul a");
-    }
   }
 
   // IntersectionObserver avvisa quando un elemento entra nello schermo. Per un effetto che parte
@@ -45,13 +39,6 @@ class TextScramble {
     const labels = document.querySelectorAll(selector);
     for (const label of labels) {
       observer.observe(label);
-    }
-  }
-
-  scrambleOnHover(selector) {
-    const links = document.querySelectorAll(selector);
-    for (const link of links) {
-      link.addEventListener("mouseenter", () => this.scramble(link, TextScramble.LETTERS));
     }
   }
 

@@ -1,199 +1,240 @@
-/* Sezione Progetti: scorrimento orizzontale su desktop, una schermata reale per progetto, telefono di Secure Notes. */
+/* Progetti. L'elenco con le miniature funziona anche senza JS e senza hover. */
 .hsec {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
 }
 .h-track {
-  position: relative; /* HorizontalProjects misura la posizione delle schede rispetto alla fila */
+  position: relative;
   display: grid;
-  gap: 22px;
-  padding-inline: var(--gut);
-  max-width: 1240px;
+  gap: clamp(86px, 8vw, 106px);
+  max-width: 1440px;
   margin-inline: auto;
-  padding-block: clamp(64px, 12vw, 160px);
+  padding: clamp(82px, 10vw, 152px) var(--frame);
 }
-/* Prima parte della sezione: titolo, due righe di testo e l'indice dei progetti */
 .h-intro {
+  position: relative;
   display: grid;
-  gap: clamp(24px, 4vw, 44px);
+  gap: clamp(24px, 4vw, 52px);
   align-content: center;
-  margin-bottom: 20px;
-}
-.h-intro-head {
-  display: grid;
-  gap: 18px;
+  min-width: 0;
 }
 .h-intro h2 {
-  font-size: clamp(2.3rem, 5.4vw, 4.6rem);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.1rem, 5.2vw, 5.3rem);
+  line-height: 1;
+  letter-spacing: -.055em;
 }
-.h-intro p {
-  color: var(--muted);
-  font-size: 1.08rem;
-  max-width: 52ch;
-}
-
-/* Indice dei progetti: una riga grande per progetto, tutta la riga è un link alla scheda.
-   Su telefono il tipo di progetto va sotto il nome; da 900px in su sta sulla stessa riga. */
 .work {
   list-style: none;
-  margin: 0;
   padding: 0;
+  margin: 0;
   border-bottom: 1px solid var(--stroke-2);
 }
 .work-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "name arrow"
-    "kind arrow";
+  position: relative;
   align-items: center;
-  gap: 2px 14px;
-  padding-block: 16px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(14px, 1.5vw, 24px);
+  padding-block: clamp(14px, 1.85vh, 23px);
   border-top: 1px solid var(--stroke-2);
   text-decoration: none;
 }
-/* Il nome è scritto due volte, una sopra l'altra: normale e in corsivo azzurro.
-   Al passaggio del mouse la prima esce verso l'alto e la seconda sale al suo posto. */
+.work-key {
+  color: #a6aec1;
+  display: none;
+  font: 400 .73rem/1.3 var(--f-mono);
+}
+.work-title {
+  display: grid;
+  gap: 6px;
+}
 .work-name {
-  grid-area: name;
-  position: relative;
-  display: block;
-  overflow: hidden;
-  /* un po' di spazio attorno: senza, il taglio mangerebbe le gambe delle lettere */
-  padding: 0.04em 0.08em 0.1em;
-  margin-inline: -0.08em;
-  font-size: clamp(2rem, 4.6vw, 4.6rem);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  transition: color 0.3s;
-}
-.work-name-plain,
-.work-name-light {
-  display: block;
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-/* Al passaggio del mouse il nome pieno sale e arriva da sotto la versione sottile, azzurra */
-.work-name-light {
-  position: absolute;
-  left: 0.08em;
-  top: 0.04em;
-  color: var(--a2);
-  transform: translateY(115%);
+  font-size: clamp(1.25rem, 4vw, 2rem);
+  font-weight: 570;
+  font-stretch: 113%;
+  line-height: 1.04;
+  letter-spacing: -.046em;
 }
 .work-kind {
-  grid-area: kind;
-  font: 500 0.76rem/1.4 var(--f-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: clamp(.82rem, 1.12vw, 1.03rem);
+  line-height: 1.32;
+  color: #9da9bd;
 }
-.work-row svg {
-  grid-area: arrow;
-  width: clamp(22px, 2.4vw, 34px);
-  height: clamp(22px, 2.4vw, 34px);
-  color: var(--muted);
-  transition:
-    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-    color 0.2s;
-}
-@media (min-width: 900px) {
-  .work-row {
-    grid-template-columns: minmax(0, 1fr) auto 3rem;
-    grid-template-areas: "name kind arrow";
-    gap: 24px;
-    padding-block: clamp(10px, 1.9vh, 20px);
-  }
-  .work-row svg {
-    justify-self: end;
-  }
-}
-.work-row:hover .work-name-plain,
-.work-row:focus-visible .work-name-plain {
-  transform: translateY(-115%);
-}
-.work-row:hover .work-name-light,
-.work-row:focus-visible .work-name-light {
-  transform: none;
-}
-.work-row:hover svg,
-.work-row:focus-visible svg {
-  transform: translateX(8px);
-  color: var(--a2);
-}
-/* Le righe non puntate si attenuano (solo il colore, così restano leggibili) */
-.work:hover .work-row:not(:hover) .work-name {
+.work-row > svg {
   color: var(--dim);
+  width: 23px;
+  height: 23px;
+  transform: rotate(-45deg);
 }
-
-/* Anteprima che segue il cursore sopra l'indice (js/components/WorkIndex.js). Esiste solo con il mouse:
-   la classe has-cursor su <html> la mette CustomCursor. Parte invisibile, la mostra il JavaScript. */
-.work-preview {
-  display: none;
-  position: absolute;
-  z-index: 5;
-  left: 0;
-  top: 0;
-  width: clamp(280px, 27vw, 440px);
-  aspect-ratio: 16 / 10;
-  border-radius: 14px;
+.work-thumb {
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 18.5vw, 140px);
+  aspect-ratio: 1.48;
+  border-radius: 6px;
+  border: 1px solid var(--stroke-2);
   overflow: hidden;
-  background: #070912;
-  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.9);
-  pointer-events: none;
-  visibility: hidden;
-  will-change: transform;
+  color: var(--a2);
+  background: #0e1625;
 }
-.has-cursor .work-preview {
-  display: block;
-}
-/* Striscia con una schermata per progetto, una sopra l'altra */
-.work-strip > * {
-  display: block;
+.work-thumb img {
   width: 100%;
-  height: auto; /* senza, le immagini userebbero l'altezza scritta nell'HTML (800px) */
-  aspect-ratio: 16 / 10;
+  height: 100%;
   object-fit: cover;
 }
-.work-tile {
-  display: grid !important;
-  place-content: center;
-  justify-items: center;
-  gap: 14px;
-  background: radial-gradient(80% 80% at 50% 0%, rgba(99, 189, 255, 0.22), transparent 70%), #070912;
-  color: var(--a2);
-  font: 500 0.76rem/1 var(--f-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.work-thumb svg { width: 30%; }
+.work-row:is(:hover, :focus-visible) .work-name { color: var(--a2); }
+.h-toolbar, .work-preview { display: none; }
+@media (min-width: 960px) {
+  .h-intro.has-preview {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: clamp(24px, 5.5vh, 60px) 7%;
+    align-items: center;
+  }
+  .has-preview .h-intro-head { grid-column: 1 / -1; }
+  .has-preview .work-thumb { display: none; }
+  .has-preview .work-key { display: block; }
+  .work-name { font-size: min(2.65vw, 4.8vh, 2.8rem); }
+  .work-row::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    inset-inline: 0;
+    height: 1px;
+    background: var(--a2);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .work-row.is-current::before { transform: scaleX(1); }
+  .work-row.is-current .work-name, .work-row.is-current .work-key,
+  .work-row.is-current > svg { color: var(--a2); }
+  .work-row.is-current > svg { transform: rotate(0); }
+  .work-row.is-current .work-title { transform: translateX(6px); }
+  .work-preview {
+    min-width: 0;
+    display: grid;
+    width: 100%;
+    max-width: min(815px, 78vh);
+    justify-self: center;
+    align-content: center;
+    padding-top: min(3.2vw, 50px);
+  }
+  .work-open {
+    position: relative;
+    display: block;
+    perspective: 1300px;
+    aspect-ratio: 1.58;
+    margin-right: 4%;
+  }
+  .work-open::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: -35% -15%;
+    background: radial-gradient(ellipse, #174f905e 15%, transparent 68%);
+  }
+  .work-reel {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateY(-12deg) rotateX(7deg) rotateZ(2deg);
+  }
+  .work-open:is(:hover, :focus-visible) .work-reel {
+    transform: rotateY(-4deg) rotateX(1deg) rotateZ(0) translateZ(24px);
+  }
+  .work-frame {
+    --layer: 3;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(140deg, #1d2735, #080c12 56%);
+    border-radius: 15px;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: 9% 1fr;
+    box-shadow: inset 0 1px 0 #ffffff36, 0 2px 0 #263850, 0 5px 0 #080b11, 0 34px 50px -15px #000b;
+    border: 1px solid #718aab90;
+    opacity: 0;
+    transform: translate3d(calc(var(--layer) * 4%), calc(var(--layer) * -11%), calc(var(--layer) * -72px)) rotateZ(calc(var(--layer) * 2deg));
+  }
+  .work-frame[data-layer="0"] { --layer: 0; opacity: 1; }
+  .work-frame[data-layer="1"] { --layer: 1; opacity: .73; }
+  .work-frame[data-layer="2"] { --layer: 2; opacity: .42; }
+  .work-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(116deg, #91c3ff15, transparent 40%, #5abaff0a 85%, #f0f8ff12);
+    pointer-events: none;
+  }
+  .work-address {
+    align-self: center;
+    text-align: center;
+    font: 400 clamp(.58rem, .69vw, .73rem)/1.2 var(--f-mono);
+    color: #c1ccdf;
+  }
+  .work-frame .win-shot { width: 100%; height: 100%; object-fit: cover; object-position: top; min-height: 0; }
+  .work-frame.work-phone {
+    display: grid;
+    grid-template-rows: 100%;
+    place-items: center;
+    background: radial-gradient(ellipse at 45% 45%, #1b436b, #080e1a 72%);
+    container-type: size;
+  }
+  .work-frame .phone {
+    transform: rotate(-6deg);
+    scale: .54;
+    scale: min(.97, calc(89cqh / 475px));
+  }
+  .work-caption {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: clamp(22px, 3.2vh, 42px);
+    min-height: 44px;
+  }
+  .work-caption-name {
+    font: 500 .75rem/1.35 var(--f-mono);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: #b7c1d3;
+  }
+  .work-links {
+    display: flex;
+    gap: 20px;
+    font-size: .9rem;
+    color: #a5b1c8;
+    text-align: right;
+  }
+  .work-links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 7px;
+    text-decoration: none;
+    color: var(--fg);
+  }
+  .work-links a::after { content: "↗"; color: var(--a2); font-size: 1.1em; }
+  .work-links a:hover { color: var(--a2); }
 }
-.work-tile svg {
-  width: 64px;
-  height: 64px;
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .work-row > svg, .work-row::before, .work-title, .work-name {
+    transition: color .28s, transform .55s cubic-bezier(.16,.84,.22,1);
+  }
+  .work-frame, .work-reel {
+    transition: transform .72s cubic-bezier(.2,.82,.16,1), opacity .42s;
+  }
 }
-.h-hint {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  font: 500 0.76rem/1 var(--f-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
+@media (prefers-reduced-motion: reduce) {
+  .work-reel { transform: none; }
+  .work-open:is(:hover, :focus-visible) .work-reel { transform: none; }
+  .work-frame:not([data-layer="0"]) { visibility: hidden; }
 }
-.h-hint i {
-  width: 44px;
-  height: 1px;
-  background: var(--grad);
-}
-.h-progress,
-.h-count {
-  display: none;
-}
-/* horizontal mode (desktop) */
-.is-h .hsec {
-  height: 100vh;
-}
+
+/* La fila bloccata contiene l'indice, poi un dorso e una scheda per progetto. */
+.is-h .hsec { height: 100vh; }
 .is-h .h-track {
   z-index: 1;
   display: flex;
@@ -202,54 +243,32 @@
   width: max-content;
   max-width: none;
   height: 100vh;
-  padding: 0 6vw;
+  padding: 0 var(--frame);
   margin: 0;
 }
-/* L'indice occupa la prima schermata. Il margine a destra tiene il primo dorso (il nome gigante del primo
-   progetto) appena fuori dallo schermo: sugli schermi larghi l'indice non arriva al bordo, e senza margine
-   il dorso era già dentro all'apertura, con l'animazione a metà. 94vw = schermo meno il bordo sinistro
-   della fila (6vw); 28px = lo spazio tra gli elementi della fila. */
 .is-h .h-intro {
-  width: min(1180px, 86vw);
+  width: calc(100vw - var(--frame) * 2);
   flex: none;
-  margin: 0 max(0px, calc(94vw - 28px - min(1180px, 86vw))) 0 0;
-  gap: clamp(18px, 3.4vh, 40px);
-  /* Spazio vero sopra e sotto: senza, su schermi larghi ma non altissimi l'indice era alto quanto lo schermo
-     e il titolo toccava il bordo della sezione chiara sopra. Il margine in alto lascia posto anche alla barra. */
-  padding-block: max(88px, 13vh) max(64px, 9vh);
+  padding-bottom: 2.6vh;
 }
-/* Titolo e righe dell'indice seguono anche l'altezza dello schermo (vh), così l'indice ci sta sempre */
-.is-h .h-intro h2 {
-  font-size: clamp(2.3rem, min(5.4vw, 7vh), 4.6rem);
-}
-.is-h .work-name {
-  font-size: clamp(1.8rem, min(4.6vw, 5.6vh), 4.6rem);
-}
-.is-h .work-row {
-  padding-block: clamp(6px, 1.3vh, 18px);
-}
-.is-h .h-intro-head {
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  align-items: end;
-  gap: clamp(24px, 4vw, 64px);
-}
-.is-h .h-hint {
-  display: inline-flex;
-}
-/* Le schede sono piene (non trasparenti): passano sopra al nome gigante del capitolo e lo coprono */
+.is-h .h-intro h2 { font-size: min(5.2vw, 7.5vh, 5.3rem); }
+.is-h .work-row { padding-block: min(1.75vh, 24px); }
 .is-h .proj {
-  width: min(1300px, 84vw);
+  width: calc(100vw - var(--frame) * 2);
   flex: none;
   z-index: 1;
-  background-color: var(--bg);
+  padding-bottom: 2.8vh;
 }
-
+@media (min-width: 960px) and (max-height: 789px) {
+  .is-h .h-intro.has-preview { gap: 3.75vh 7%; }
+  .is-h .work-row { padding-block: 1.4vh; }
+  .is-h .work-title { gap: 4px; }
+  .is-h .work-preview { max-width: 71vh; }
+  .is-h .work-caption { margin-top: 20px; }
+}
 /* Capitoli: il nome del progetto in grande prima di ogni scheda (js/animations/ProjectChapters.js).
    Li crea il JavaScript, quindi senza animazioni non esistono.
-   Base = schermi piccoli: un titolo grande sopra la scheda. Più sotto le regole della fila orizzontale. */
-.proj-chapter {
-  padding-top: clamp(40px, 10vw, 72px);
-}
+   Nella versione compatta basta il titolo della scheda. */
 /* Il nome nasce come contorno. overflow: hidden fa da maschera: le lettere salgono da sotto la linea. */
 .chapter-name {
   position: relative;
@@ -257,9 +276,6 @@
   white-space: nowrap;
   overflow: hidden;
   padding: 0.02em 0.14em 0.12em 0.04em;
-  /* Archivo espanso è largo: i nomi lunghi ("Secure Notes") devono comunque stare nella colonna.
-     --name-ems è la larghezza del nome in em, misurata da ProjectChapters.measureName */
-  font-size: min(clamp(3rem, 16vw, 9rem), calc((100vw - 2 * var(--gut)) / var(--name-ems, 6)));
   line-height: 0.92;
   letter-spacing: -0.03em;
   color: transparent;
@@ -290,6 +306,8 @@
   position: relative;
   flex: none;
   width: calc(var(--spine-size) * 1.1);
+  /* A scheda centrata, i titoli di transizione sono appena fuori dal viewport. */
+  margin-inline: calc(var(--frame) - 28px);
   height: 100vh;
   padding: 0;
 }
@@ -303,121 +321,199 @@
   font-size: var(--spine-size);
   -webkit-text-stroke-width: 1.5px;
 }
-.is-h .h-progress {
-  display: block;
+/* Controlli raggiungibili anche quando la sezione è bloccata. */
+.is-h .h-toolbar {
   position: absolute;
-  left: 6vw;
-  right: calc(6vw + 84px); /* lo spazio a destra è del contatore "02 / 04" */
-  bottom: 34px;
-  height: 1px;
-  background: var(--stroke);
+  z-index: 3;
+  bottom: clamp(14px, 3.25vh, 42px);
+  inset-inline: var(--frame);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: 400 .72rem/1.3 var(--f-mono);
+  color: #a7b3c9;
 }
-/* Contatore del progetto al centro dello schermo, sulla stessa riga della barra */
-.is-h .h-count {
-  display: block;
-  position: absolute;
-  right: 6vw;
-  bottom: 28px;
-  font: 500 0.76rem/1 var(--f-mono);
-  letter-spacing: 0.14em;
-  color: var(--muted);
-}
-.h-count b {
+.h-toolbar button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
   color: var(--fg);
-  font-weight: 500;
+  font: inherit;
+  background: transparent;
+  border: 1px solid #ffffff47;
+  width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
 }
-/* Finestra stretta e bassa: le schede arrivano fino in fondo e coprirebbero il contatore.
-   Lo togliamo e la barra torna a tutta larghezza. */
-@media (max-width: 1099px) and (max-height: 759px) {
-  .is-h .h-count {
-    display: none;
-  }
-  .is-h .h-progress {
-    right: 6vw;
-  }
+.h-toolbar .h-index {
+  width: auto;
+  padding: 0;
+  gap: 10px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  border: none;
+  border-radius: 0;
 }
-.is-h .h-progress i {
+.h-toolbar svg { width: 19px; height: 19px; }
+.h-toolbar .h-index svg { width: 17px; color: var(--a2); }
+.h-prev svg { transform: rotate(180deg); }
+.h-toolbar button:disabled { opacity: .35; }
+.h-toolbar button:enabled:hover { color: var(--a2); border-color: var(--a2); }
+.h-progress {
+  height: 2px;
+  flex: 1;
+  background: var(--stroke-2);
+  margin-inline: 1.6vw;
+}
+.h-progress i {
   display: block;
   height: 100%;
-  background: var(--grad);
-  transform-origin: left;
+  background: var(--a2);
+  transform-origin: left center;
   transform: scaleX(0);
 }
+.h-count { letter-spacing: .1em; margin-right: 1.3vw; }
+.h-count b { color: white; font-weight: 500; }
+.h-hint { letter-spacing: .05em; text-transform: uppercase; }
+.h-toolbar.at-index .h-index, .h-toolbar.at-index .h-count, .h-toolbar:not(.at-index) .h-hint { display: none; }
 
-/* Scheda: testo a sinistra, schermate a destra (più larghe del testo), sotto la barra .proj-foot */
+/* Schede aperte a tutta larghezza, con la schermata in primo piano. */
 .proj {
+  position: relative;
+  min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
-  column-gap: clamp(24px, 3.6vw, 52px);
-  row-gap: clamp(20px, 2.4vw, 30px);
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.22fr);
+  column-gap: clamp(28px, 5vw, 86px);
+  row-gap: clamp(18px, 3.8vh, 44px);
   align-items: center;
-  padding: clamp(22px, 3.4vw, 46px);
-}
-/* Barra in fondo a tutta larghezza: tecnologie a sinistra, link a destra */
-.proj-foot {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 24px;
-  padding-top: clamp(16px, 2vw, 22px);
-  border-top: 1px solid var(--stroke);
-}
-.proj-foot .proj-links {
-  margin-top: 0;
-}
-@media (max-width: 900px) {
-  .proj {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-/* Fila orizzontale su schermi poco larghi: testo e schermate a metà, altrimenti il testo diventa troppo alto */
-@media (max-width: 1199px) {
-  .is-h .proj {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
+  scroll-margin-top: 85px;
 }
 .proj-copy {
   display: grid;
-  gap: 18px;
+  gap: clamp(16px, 2.4vh, 30px);
   align-content: start;
   min-width: 0;
 }
 .proj-num {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  font: 500 0.72rem/1.3 var(--f-mono);
-  color: var(--muted);
-  letter-spacing: 0.04em;
+  color: #a3afbf;
+  font: 400 clamp(.63rem, .76vw, .76rem)/1.5 var(--f-mono);
+  letter-spacing: .045em;
   text-transform: uppercase;
 }
-.proj-num .kind {
-  color: var(--a2);
-}
-/* La data resta su una riga (a 360px "Mar – Giu 2026" andava a capo a metà) */
-.proj-num span:last-child {
-  white-space: nowrap;
-}
+.proj-num .kind { color: var(--a2); }
+.proj-num span:last-child { white-space: nowrap; }
 .proj h3 {
-  font-size: clamp(2rem, 3.4vw, 3rem);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.35rem, 4.65vw, 5.3rem);
+  line-height: 1;
+  letter-spacing: -.058em;
+  font-weight: 600;
+  font-stretch: 109%;
 }
-.proj p {
-  color: var(--muted);
+.proj-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px 22px;
+  align-items: center;
+  padding-top: clamp(18px, 2.6vh, 30px);
+  border-top: 1px solid var(--stroke-2);
 }
-.proj p b {
-  color: var(--fg);
-  font-weight: 500;
+.proj .chips { gap: 9px 16px; }
+.proj .chips li {
+  border-radius: 0;
+  background: none;
+  color: #b7c3d8;
+  font-size: .73rem;
+  padding: 0;
+  border: 0;
+  line-height: 1.5;
+}
+.proj .chips li:not(:last-child)::after {
+  content: "/";
+  margin-left: 16px;
+  color: #536787;
 }
 .proj-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 4px;
+  align-items: center;
+  gap: 12px;
+}
+.proj-links .btn {
+  min-height: 46px;
+  padding-inline: 20px;
+}
+.back-to-work {
+  color: var(--a2);
+  font-size: .95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  text-decoration: none;
+  min-height: 44px;
+  gap: 8px;
+}
+.is-h .back-to-work { display: none; }
+.proj .shots::before, .proj .phone-stage::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  background: radial-gradient(ellipse, #17417a7a, transparent 70%);
+  pointer-events: none;
+}
+.proj .shots, .proj .phone-stage { position: relative; }
+.proj .window { box-shadow: inset 0 1px 0 #ffffff17, 0 2px 0 #23344c, 0 4px 0 #0c141f, 0 35px 75px -24px #000b; }
+.proj .win-bar {
+  padding: 12px;
+  background: linear-gradient(110deg, #1d2735, #080c12);
+  color: #bfcbdf;
+  justify-content: center;
+  font-size: .675rem;
+}
+.proj .win-bar span {
+  padding: 0;
+  background: none;
+}
+@media (max-width: 1100px) {
+  .proj { column-gap: 3vw; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+  .proj .chips { gap: 6px 10px; }
+  .proj .chips li:not(:last-child)::after { margin-left: 10px; }
+  .proj-links .btn { padding-inline: 16px; font-size: .9rem; }
+}
+@media (max-width: 959px) {
+  .proj {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 22px;
+    align-content: start;
+    border-top: 1px solid var(--stroke-2);
+    padding-top: 24px;
+  }
+  .proj-copy, .proj-foot { display: contents; }
+  .proj h3 { font-size: clamp(2.4rem, 10.1vw, 4rem); }
+  .proj .proj-num { order: 0; }
+  .proj h3 { order: 1; }
+  .shots, .phone-stage { order: 2; }
+  .proj-links { order: 3; }
+  .case { order: 4; }
+  .proj-note { order: 5; }
+  .proj .chips { order: 6; }
+  .back-to-work { order: 7; }
+  .proj .chips li { font-size: .675rem; }
+  .proj-links .btn { padding-inline: 15px; }
+  .proj .win-bar { font-size: .58rem; }
+  .proj-copy .case { gap: 20px; }
+  .proj-copy .case > div::before { top: -10px; }
+  .proj-copy .case > div:first-child::before { display: none; }
+}
+@media (max-width: 365px) {
+  .proj-links { gap: 6px; flex-wrap: wrap; }
+  .proj-links .btn { font-size: .82rem; padding-inline: 11px; }
+  .work-row { gap: 11px; }
+  .work-row > svg { width: 18px; }
 }
 .window {
   position: relative;
@@ -592,7 +688,7 @@
 /* Nota sotto i tag di un progetto (es. "codice non pubblico", test) */
 .proj-note {
   margin-top: 14px;
-  color: var(--dim);
+  color: #9da9be;
   font-size: 0.9rem;
   line-height: 1.5;
 }
@@ -606,7 +702,7 @@
 .case > div {
   position: relative;
   display: grid;
-  grid-template-columns: 5.6rem minmax(0, 1fr);
+  grid-template-columns: 5.1rem minmax(0, 1fr);
   gap: 14px;
 }
 /* Linea sottile sopra ogni riga, a metà dello spazio tra le righe (non cambia l'altezza della scheda) */
@@ -628,8 +724,8 @@
 }
 .case dd {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.95rem;
+  color: #b9c3d4;
+  font-size: 1rem;
   line-height: 1.55;
 }
 .case dd b {
@@ -669,41 +765,27 @@
   display: block;
 }
 
-/* Scorrimento orizzontale su schermi bassi (portatili): testo e spazi più compatti,
-   così ogni scheda resta tutta dentro lo schermo */
-@media (min-width: 1000px) and (max-height: 840px) {
-  .is-h .proj {
-    padding: 24px 34px;
-  }
-  .is-h .proj-copy {
-    gap: 11px;
-  }
-  .is-h .proj h3 {
-    font-size: 2rem;
-  }
-  .is-h .case {
-    gap: 7px;
-  }
-  .is-h .case dd {
-    font-size: 0.86rem;
-    line-height: 1.45;
-  }
-  .is-h .proj .chips li {
-    padding: 5px 9px;
-    font-size: 0.7rem;
-  }
-  .is-h .proj-note {
-    font-size: 0.82rem;
-  }
-  .is-h .proj-links {
-    margin-top: 0;
-  }
-  .is-h .proj {
-    row-gap: 16px;
-  }
-  .is-h .proj-foot {
-    padding-top: 14px;
-  }
+/* In altezza ridotta manteniamo leggibili testo e controlli. */
+@media (max-height: 840px), (max-width: 1199px) {
+  .is-h .proj-copy { gap: 14px; }
+  .is-h .proj h3 { font-size: clamp(2.35rem, 3.9vw, 3.5rem); }
+  .is-h .case { gap: 12px; }
+  .is-h .case dd { font-size: .92rem; line-height: 1.42; }
+  .is-h .proj .chips li { font-size: .68rem; }
+  .is-h .proj-note { font-size: .84rem; }
+  .is-h .proj-foot { padding-top: 15px; }
+  .is-h .proj { row-gap: 18px; }
+  .is-h .phone-stage .phone { width: 205px; }
+  .is-h .phone-screen { padding-inline: 10px; }
+  .is-h .ph-note, .is-h .ph-state { padding: 7px; }
+}
+@media (max-height: 750px) {
+  .is-h .window { max-width: 103vh; }
+  .is-h .proj { padding-bottom: 4vh; }
+  .is-h .proj-copy { gap: 12px; }
+}
+@media (min-width: 960px) {
+  .back-to-work { grid-column: 1 / -1; }
 }
 
 /* Schermata ingrandita (js/components/ShotLightbox.js): un <dialog> grande quanto lo schermo,

@@ -9,6 +9,7 @@ class LocalClock {
   static REFRESH_MILLISECONDS = 20 * 1000;
 
   constructor() {
+    this.heroTime = document.getElementById("hero-clock");
     this.row = document.getElementById("local-time-row");
     this.time = document.getElementById("local-time");
   }
@@ -35,5 +36,10 @@ class LocalClock {
     this.time.textContent = this.formatter.format(now);
     // dateTime è la versione leggibile dalle macchine (lettori di schermo, motori di ricerca)
     this.time.dateTime = now.toISOString();
+    if (this.heroTime) {
+      this.heroTime.textContent = this.time.textContent;
+      this.heroTime.dateTime = this.time.dateTime;
+      this.heroTime.hidden = false;
+    }
   }
 }

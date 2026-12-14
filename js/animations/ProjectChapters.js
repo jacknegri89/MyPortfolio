@@ -5,7 +5,6 @@
  * - schermi grandi (fila orizzontale): il nome è un "dorso" verticale tra una scheda e l'altra, sempre intero
  *   (prima era orizzontale e la scheda che arrivava lo copriva: si leggeva solo a metà).
  *   La grandezza la decide projects.css partendo da --name-ems, la larghezza del nome misurata qui
- * - schermi piccoli: il capitolo è un titolo grande sopra la scheda, animato dallo scroll verticale
  * I capitoli sono solo decorazione (aria-hidden): i nomi veri restano negli <h3> delle schede.
  * Li creiamo leggendo proprio quegli <h3>, quindi per un progetto nuovo non serve toccare nulla qui.
  */
@@ -81,22 +80,16 @@ class ProjectChapters {
     }
   }
 
-  // horizontalScroll: l'animazione della fila orizzontale, oppure null sugli schermi piccoli
+  // Le animazioni dei dorsi sono legate allo scorrimento orizzontale.
   animate(horizontalScroll) {
     for (const chapter of this.chapters) {
       this.raiseLetters(chapter, horizontalScroll);
       this.fillWithInk(chapter, horizontalScroll);
-      if (horizontalScroll !== null) {
-        this.driftName(chapter, horizontalScroll);
-      }
+      this.driftName(chapter, horizontalScroll);
     }
   }
 
-  // Le impostazioni di scroll cambiano tra fila orizzontale (bordi "left") e pagina verticale (bordi "top")
-  getScroll(chapter, horizontalScroll, horizontalRange, verticalRange) {
-    if (horizontalScroll === null) {
-      return { trigger: chapter, start: verticalRange[0], end: verticalRange[1], scrub: true };
-    }
+  getScroll(chapter, horizontalScroll, horizontalRange) {
     return {
       trigger: chapter,
       containerAnimation: horizontalScroll,
@@ -108,7 +101,7 @@ class ProjectChapters {
 
   // Le lettere salgono da sotto la linea mentre il capitolo entra
   raiseLetters(chapter, horizontalScroll) {
-    const scroll = this.getScroll(chapter, horizontalScroll, ["left 98%", "left 62%"], ["top 92%", "top 45%"]);
+    const scroll = this.getScroll(chapter, horizontalScroll, ["left 98%", "left 62%"]);
     const timeline = this.gsap.timeline({ scrollTrigger: scroll });
     timeline.from(chapter.querySelectorAll(".chapter-letter"), {
       yPercent: ProjectChapters.LETTER_DROP_PERCENT,
@@ -123,7 +116,7 @@ class ProjectChapters {
   // che il capitolo arrivi al centro. La fine si misura sul centro del dorso, non sul bordo sinistro:
   // così il nome è pieno a metà schermo qualunque sia la larghezza del dorso (che cambia col nome).
   fillWithInk(chapter, horizontalScroll) {
-    const scroll = this.getScroll(chapter, horizontalScroll, ["left 85%", "center 55%"], ["top 75%", "top 30%"]);
+    const scroll = this.getScroll(chapter, horizontalScroll, ["left 85%", "center 55%"]);
     this.gsap.fromTo(
       chapter.querySelector(".chapter-ink"),
       { clipPath: ProjectChapters.INK_HIDDEN },
