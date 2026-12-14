@@ -15,7 +15,7 @@ class CustomCursor {
 
   start() {
     // La classe "has-cursor" nasconde il cursore normale del sistema (vedi cursor.css)
-    this.environment.root.classList.add("has-cursor");
+
 
     // quickTo crea funzioni ottimizzate per aggiornare spesso una proprietà
     this.moveDotX = this.gsap.quickTo(this.dot, "x", { duration: 0.08 });
@@ -30,6 +30,11 @@ class CustomCursor {
   }
 
   onPointerMove(event) {
+    if (!this.initialized) {
+      this.initialized = true;
+      this.environment.root.classList.add("has-cursor");
+      this.gsap.set([this.dot, this.ring], { x: event.clientX, y: event.clientY });
+    }
     this.moveDotX(event.clientX);
     this.moveDotY(event.clientY);
     this.moveRingX(event.clientX);

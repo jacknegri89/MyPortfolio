@@ -54,7 +54,7 @@ class SmoothScroll {
   onAnchorClick(event, link) {
     // Un altro componente ha già gestito questo click (es. le righe dell'indice dei progetti,
     // che HorizontalProjects porta alla scheda giusta dentro la fila orizzontale)
-    if (event.defaultPrevented) {
+    if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || event.defaultPrevented || this.environment.reduceMotion || link.matches(".skip-link")) {
       return;
     }
 
@@ -89,10 +89,18 @@ class SmoothScroll {
     window.scrollTo({ top: top, behavior: "smooth" });
   }
 
+  jumpToPosition(top) {
+    if (this.lenis) {
+      this.lenis.scrollTo(top, { immediate: true });
+    } else {
+      window.scrollTo(0, top);
+    }
+  }
+
   // Durata e curva degli scorrimenti comandati da un click: partenza veloce, arrivo morbido.
   getLenisScrollSettings() {
     return {
-      duration: 1.6,
+      duration: 1.15,
       easing: (progress) => 1 - Math.pow(1 - progress, 4),
     };
   }

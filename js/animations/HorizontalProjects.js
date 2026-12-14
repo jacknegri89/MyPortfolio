@@ -34,6 +34,7 @@ class HorizontalProjects {
     this.canScramble = Boolean(environment.scrambleText);
     this.root = environment.root;
     this.track = document.getElementById("h-track");
+    this.toolbar = document.querySelector(".h-toolbar");
     this.counter = document.getElementById("h-count");
     this.chapters = new ProjectChapters(environment, this.track);
     this.details = new ProjectDetails(environment);
@@ -44,6 +45,7 @@ class HorizontalProjects {
     const media = this.gsap.matchMedia();
     media.add("(min-width: 1000px) and (min-height: 680px)", () => this.setupDesktop());
     media.add("(max-width: 999px), (max-height: 679px)", () => this.setupMobile());
+    window.addEventListener("hashchange", () => this.followHash());
   }
 
   // Quanti pixel deve scorrere la fila di progetti per mostrarli tutti.
@@ -78,6 +80,10 @@ class HorizontalProjects {
       },
     });
 
+    const toolbar = this.setupToolbar(projects, horizontalScroll);
+    this.indexTop = () => horizontalScroll.scrollTrigger.start;
+    this.jumpTo = (target) => this.getPagePositionOf(target, horizontalScroll);
+
     // Barra di avanzamento sotto i progetti
     this.gsap.to("#h-progress", {
       scaleX: 1,
@@ -90,8 +96,7 @@ class HorizontalProjects {
       },
     });
 
-    // Ogni progetto entra leggermente ruotato e rimpicciolito. Senza dissolvenza: la scheda deve restare
-    // piena per coprire il nome gigante del capitolo che le scorre sotto.
+    // Ogni progetto entra leggermente ruotato e rimpicciolito.
     for (let index = 0; index < projects.length; index++) {
       const project = projects[index];
       this.gsap.from(project, {
@@ -108,7 +113,7 @@ class HorizontalProjects {
       });
       this.addDepth(project, horizontalScroll);
       this.openWindow(project, horizontalScroll);
-      this.countProject(project, index + 1, horizontalScroll);
+
       this.details.animate(project, horizontalScroll);
     }
     this.chapters.animate(horizontalScroll);
@@ -127,6 +132,7 @@ class HorizontalProjects {
 
     // Funzione di pulizia: GSAP la chiama quando lo schermo diventa piccolo
     return () => {
+      toolbar.abort();
       this.track.removeEventListener("focusin", onFocus);
       this.track.removeEventListener("click", onClick, true);
       this.chapters.remove();
@@ -237,25 +243,67 @@ class HorizontalProjects {
     };
   }
 
-  // Contatore "02 / 04" accanto alla barra: cambia quando il capitolo del progetto (il nome gigante che
-  // lo precede) arriva al centro dello schermo, e resta finché la scheda non è passata.
-  countProject(project, position, horizontalScroll) {
-    if (this.counter === null) {
+  // Le frecce e il ritorno all'indice usano le stesse posizioni dei link.
+  // La sezione attiva dipende dalla posizione reale, anche dopo un resize.
+  setupToolbar(projects, horizontalScroll) {
+    const controller = new AbortController();
+    const signal = controller.signal;
+    const back = this.toolbar.querySelector(".h-index");
+    const previous = this.toolbar.querySelector(".h-prev");
+    const next = this.toolbar.querySelector(".h-next");
+    const screens = [this.track.querySelector(".h-intro"), ...projects];
+    let position = -1;
+    const setPosition = (current) => {
+      if (current === position) {
+        return;
+      }
+      position = current;
+      this.toolbar.classList.toggle("at-index", position === 0);
+      previous.disabled = position === 0;
+      next.disabled = position === projects.length;
+      this.showCount(String(Math.max(position, 1)).padStart(2, "0"));
+    };
+    setPosition(0);
+    // Misura i centri solo al refresh. Nel ciclo di scroll non forziamo il layout.
+    let centers = [];
+    const measure = () => {
+      centers = screens.map((screen) => screen.offsetLeft + screen.offsetWidth / 2);
+    };
+    measure();
+    horizontalScroll.eventCallback("onUpdate", () => {
+      const center = -this.gsap.getProperty(this.track, "x") + window.innerWidth / 2;
+      let current = 0;
+      while (current < centers.length - 1 && center > (centers[current] + centers[current + 1]) / 2) {
+        current++;
+      }
+      setPosition(current);
+    });
+    this.scrollTrigger.addEventListener("refresh", measure);
+    signal.addEventListener("abort", () => this.scrollTrigger.removeEventListener("refresh", measure));
+    const navigate = (index) => {
+      this.smoothScroll.scrollToPosition(this.getPagePositionOf(screens[index], horizontalScroll));
+    };
+    back.addEventListener("click", () => navigate(0), { signal });
+    previous.addEventListener("click", () => navigate(position - 1), { signal });
+    next.addEventListener("click", () => navigate(position + 1), { signal });
+    return controller;
+  }
+
+  // I vecchi link condivisi puntano all'article. Dopo che GSAP misura i pin,
+  // ricaviamo la posizione verticale della corrispondente schermata.
+  followHash() {
+    if (location.hash === "#progetti") {
+      this.smoothScroll.jumpToPosition(this.indexTop());
       return;
     }
-
-    this.scrollTrigger.create({
-      trigger: project.previousElementSibling,
-      endTrigger: project,
-      containerAnimation: horizontalScroll,
-      start: "left center",
-      end: "right center",
-      onToggle: (trigger) => {
-        if (trigger.isActive) {
-          this.showCount(String(position).padStart(2, "0"));
-        }
-      },
-    });
+    if (!location.hash.startsWith("#progetto-")) {
+      return;
+    }
+    const project = document.getElementById(location.hash.slice(1));
+    if (project?.classList.contains("proj") && this.jumpTo) {
+      this.track.parentElement.scrollLeft = 0;
+      this.smoothScroll.jumpToPosition(this.jumpTo(project));
+    }
   }
 
   // Il numero cambia "decifrandosi" (plugin ScrambleText); senza il plugin cambia e basta
@@ -297,11 +345,11 @@ class HorizontalProjects {
   // getPagePosition è la funzione che dice a quale punto della pagina si trova la scheda
   // (diversa tra schermo grande, dove la fila è orizzontale, e schermo piccolo).
   scrollToClickedProject(event, getPagePosition) {
-    const row = event.target.closest(".work-row");
-    if (row === null) {
+    const row = event.target.closest(".work-row, .work-open");
+    if (!row || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) {
       return;
     }
-    const project = document.querySelector(row.getAttribute("href"));
+    const project = document.getElementById(row.hash.slice(1));
     if (project === null) {
       return;
     }
@@ -327,10 +375,9 @@ class HorizontalProjects {
   }
 
   setupMobile() {
-    // Anche qui ogni scheda ha il suo capitolo con il nome grande, animato dallo scroll verticale
-    this.chapters.build();
-    this.chapters.animate(null);
-
+    // Su telefono la scheda contiene già titolo, immagine e azioni.
+    this.indexTop = () => this.getPageTopOf(this.track.parentElement);
+    this.jumpTo = (project) => this.getPageTopOf(project) - HorizontalProjects.SPACE_ABOVE_PROJECT_PIXELS;
     const projects = this.gsap.utils.toArray("#h-track .proj");
     for (const project of projects) {
       this.gsap.from(project, {
@@ -353,7 +400,6 @@ class HorizontalProjects {
 
     return () => {
       this.track.removeEventListener("click", onClick, true);
-      this.chapters.remove();
     };
   }
 
